@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Physics 101 Lab Simulator — Practice & Quiz Edition</title>
+<title>Physics 101 Lab Simulator — Complete Edition + Revision Sheet</title>
 <style>
   :root {
     --bg: #f1f5f9;
@@ -93,12 +93,10 @@
     transition: all 0.15s;
   }
   .exp-tab:hover { color: var(--text); border-color: var(--accent); }
-  .exp-tab.active {
-    background: var(--accent);
-    color: #ffffff;
-    border-color: var(--accent);
-  }
+  .exp-tab.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
   body.dark .exp-tab.active { color: #0f172a; }
+  .exp-tab.summary-tab { border-color: var(--warn); color: var(--warn); }
+  .exp-tab.summary-tab.active { background: var(--warn); color: #ffffff; border-color: var(--warn); }
 
   main {
     flex: 1;
@@ -226,9 +224,32 @@
     font-size: 0.82rem;
     direction: ltr;
   }
-  .q-inp.wide { width: 110px; }
-  .q-inp.sm { width: 54px; }
+  .q-inp.wide { width: 112px; }
+  .q-inp.sm { width: 58px; }
   table.lab-table input:focus, .q-inp:focus { outline: 2px solid var(--accent); }
+
+  .unit-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    background: var(--info-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+  }
+  .unit-toolbar button {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 3px 9px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Segoe UI', monospace;
+  }
+  .unit-toolbar button:hover { border-color: var(--accent); background: var(--accent); color: #fff; }
 
   .graph-wrap {
     background: #ffffff;
@@ -308,8 +329,57 @@
   .chip.selected { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
   body.dark .chip.selected { color: #0f172a; }
   .quiz-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.83rem; }
-  .grade-ok { color: #16a34a; font-weight: 700; }
-  .grade-bad { color: #dc2626; font-weight: 700; }
+
+  /* Revision Cheat Sheet View (Tab 8) */
+  #summarySheet {
+    max-width: 1580px;
+    width: 100%;
+    margin: 14px auto;
+    padding: 0 14px 24px;
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sum-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--panel);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    font-size: 0.83rem;
+    box-shadow: var(--shadow);
+  }
+  .sum-table th, .sum-table td {
+    border: 1px solid var(--border);
+    padding: 10px;
+    vertical-align: middle;
+  }
+  .sum-table th {
+    background: var(--table-head);
+    color: var(--accent);
+    font-weight: 800;
+    text-align: center;
+  }
+  .sum-exp-name { font-weight: 800; color: var(--accent); font-size: 0.94rem; }
+  .sum-note { font-size: 0.78rem; color: var(--warn); font-weight: 700; margin-top: 4px; }
+  .mini-tbl {
+    border-collapse: collapse;
+    font-size: 0.76rem;
+    margin: 0 auto;
+    direction: ltr;
+  }
+  .mini-tbl th, .mini-tbl td {
+    border: 1px solid var(--border);
+    padding: 3px 7px;
+    text-align: center;
+  }
+  .mini-tbl th { background: var(--info-bg); }
+  @media print {
+    header, nav.exp-tabs, #noPrintBtn { display: none !important; }
+    body { background: #fff; color: #000; }
+    #summarySheet { display: flex !important; margin: 0; padding: 0; }
+  }
 </style>
 </head>
 <body>
@@ -317,7 +387,7 @@
 <header>
   <div class="brand">
     <h1>⚛️ Physics 101 Lab Simulator</h1>
-    <span class="rtl">محاكي تجارب معمل الفيزياء — تدريب + وضع امتحان حقيقي من 20 درجة</span>
+    <span class="rtl">محاكي تجارب معمل الفيزياء — تدريب + وضع امتحان حقيقي من 20 درجة + ورقة المراجعة النهائية</span>
   </div>
   <div class="header-actions">
     <span id="modeBadge" class="status-pill practice">Practice Mode (وضع التدريب)</span>
@@ -335,9 +405,10 @@
   <button class="exp-tab" data-exp="standing_waves">5. Standing Waves</button>
   <button class="exp-tab" data-exp="sound_speed">6. Speed of Sound</button>
   <button class="exp-tab" data-exp="optics">7. Convex Lens</button>
+  <button class="exp-tab summary-tab" data-exp="summary">8. 📋 ملخص الامتحان (Revision Sheet)</button>
 </nav>
 
-<main>
+<main id="labMain">
   <!-- Left Column: Apparatus Canvas + Controls + Practice Info / Quiz Apparatus Test -->
   <section class="card">
     <div class="card-header">
@@ -354,7 +425,6 @@
 
     <div class="controls-box" id="controlsBox"></div>
 
-    <!-- Practice Info Grid -->
     <div class="info-grid" id="practiceInfoGrid">
       <div class="info-box ltr">
         <h3>🔧 Apparatus (الأدوات)</h3>
@@ -366,7 +436,6 @@
       </div>
     </div>
 
-    <!-- Quiz Apparatus Identification Box -->
     <div class="quiz-box rtl" id="quizApparatusBox" style="display:none;">
       <h3 style="color:var(--warn); font-size:0.9rem;">📝 1) الأدوات (Apparatus): بص على الجهاز قدامك واختار الأدوات الموجودة فقط</h3>
       <div class="chip-grid" id="quizAppChips"></div>
@@ -374,7 +443,7 @@
   </section>
 
   <!-- Right Column: Table + Graph Paper + Calculations / Quiz Grading -->
-  <section class="card">
+  <section class="card" id="rightColCard">
     <div class="card-header">
       <h2>📊 Data Table, Graph & Calculations</h2>
       <div id="practiceActionBtns" style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -388,24 +457,38 @@
       </div>
     </div>
 
+    <!-- Unit / Superscript Helper Toolbar (Visible in Quiz Mode!) -->
+    <div id="unitToolbar" class="unit-toolbar" style="display:none;">
+      <span class="rtl" style="font-size:0.78rem; color:var(--muted); margin-left:4px;">أزرار كتابة الأس والوحدات (اقف في الخانة واضغط):</span>
+      <button type="button" data-ins="²">x²</button>
+      <button type="button" data-ins="³">x³</button>
+      <button type="button" data-ins="⁻¹">⁻¹</button>
+      <button type="button" data-ins="⁻²">⁻²</button>
+      <button type="button" data-ins="⁻³">⁻³</button>
+      <button type="button" data-ins="⁻⁶">⁻⁶</button>
+      <button type="button" data-ins="/">/</button>
+      <button type="button" data-ins="·">·</button>
+      <button type="button" data-ins="Δ">Δ</button>
+    </div>
+
     <div id="givenParamsBox" class="info-box" style="display:none;"></div>
 
     <div id="tableWrap" style="overflow-x:auto;"></div>
 
-    <!-- Quiz Extra Inputs: Viscosity Conversions or Graph Axes & Manual Plotting Tools -->
     <div id="quizGraphTools" class="quiz-box rtl" style="display:none;">
       <div style="font-weight:700; color:var(--accent); font-size:0.86rem;">📐 2) الرسم البياني بإيدك (Hand Plotting on Graph Paper):</div>
       <div class="quiz-row ltr" id="quizAxesInputs">
         <span>Y-axis:</span>
         <input class="q-inp" id="qYVar" placeholder="e.g. F">
         <span>(</span><input class="q-inp sm" id="qYUnit" placeholder="unit"><span>)</span>
+        <span>×10^</span><input class="q-inp sm" id="qYPow" placeholder="0" style="width:38px;">
         <span style="margin-left:8px;">X-axis:</span>
         <input class="q-inp" id="qXVar" placeholder="e.g. ΔL">
         <span>(</span><input class="q-inp sm" id="qXUnit" placeholder="unit"><span>)</span>
-        <span>× 10^</span><input class="q-inp sm" id="qXPow" placeholder="0" style="width:40px;">
+        <span>×10^</span><input class="q-inp sm" id="qXPow" placeholder="0" style="width:38px;">
       </div>
       <div class="quiz-row">
-        <span style="font-size:0.79rem; color:var(--muted);">دوس على ورق المربعات لتحديد نقطك (بيقربلك لو قربت من الخط)، وبعدين ارسم الخط:</span>
+        <span style="font-size:0.79rem; color:var(--muted);">دوس على ورق المربعات لوضع نقطك، وبعدين ارسم الخط:</span>
         <button class="btn" id="qUndoPt">↩ مسح آخر نقطة</button>
         <button class="btn" id="qClearPts">🗑 مسح الكل</button>
         <button class="btn primary" id="qDrawLineMode">📏 ارسم خط مستقيم (اختر نقطتين)</button>
@@ -417,9 +500,8 @@
       <canvas id="graphCanvas" width="540" height="440"></canvas>
     </div>
 
-    <!-- Quiz Slope & Final Law Inputs -->
     <div id="quizFinalBox" class="quiz-box rtl" style="display:none;">
-      <div style="font-weight:700; color:var(--accent); font-size:0.86rem;">🧮 3) الـ Slope والقانون النهائي:</div>
+      <div style="font-weight:700; color:var(--accent); font-size:0.86rem;">🧮 3) الـ Slope والقانون النهائي (بالوحدات):</div>
       <div id="quizFormulaFields" class="ltr" style="display:flex; flex-direction:column; gap:8px;"></div>
     </div>
 
@@ -428,6 +510,22 @@
     </div>
   </section>
 </main>
+
+<!-- TAB 8: ONE-PAGE REVISION CHEAT SHEET -->
+<section id="summarySheet">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2>📋 الملخص النهائي لتجارب الفيزياء (Physics 101 Lab — One-Page Revision Sheet)</h2>
+        <div class="sub-ar">نظرة واحدة قبل الامتحان: الأدوات + الجدول والتحويلات + شكل الرسم البياني + القوانين الحفظ والوحدات</div>
+      </div>
+      <button class="btn primary" id="noPrintBtn" onclick="window.print()">🖨 طباعة / حفظ PDF</button>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="sum-table" id="summaryTableBody"></table>
+    </div>
+  </div>
+</section>
 
 <script>
 (() => {
@@ -439,7 +537,57 @@
   const gctx = graphCanvas.getContext('2d');
 
   // =========================================================
-  // AUDIO ENGINE (for Speed of Sound)
+  // SUPERSCRIPT & UNIT TOOLBAR + SMART STRICT UNIT CHECKER
+  // =========================================================
+  let lastFocusedInput = null;
+  document.getElementById('rightColCard').addEventListener('focusin', e => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+      lastFocusedInput = e.target;
+    }
+  });
+  document.getElementById('unitToolbar').addEventListener('mousedown', e => {
+    const btn = e.target.closest('button[data-ins]');
+    if (!btn || !lastFocusedInput) return;
+    e.preventDefault(); // keep focus in input!
+    const ins = btn.dataset.ins;
+    const inp = lastFocusedInput;
+    const start = inp.selectionStart ?? inp.value.length;
+    const end = inp.selectionEnd ?? inp.value.length;
+    inp.value = inp.value.slice(0, start) + ins + inp.value.slice(end);
+    inp.selectionStart = inp.selectionEnd = start + ins.length;
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+    inp.focus();
+  });
+
+  function normUnit(str) {
+    if (!str) return '';
+    return str.trim()
+      .replace(/\s+/g, '')
+      .replace(/²/g, '^2').replace(/³/g, '^3')
+      .replace(/⁻¹/g, '^-1').replace(/⁻²/g, '^-2').replace(/⁻³/g, '^-3').replace(/⁻⁶/g, '^-6')
+      .replace(/[·*×\.]/g, '')
+      .replace(/sec/gi, 's')
+      .replace(/meter|metre/gi, 'm')
+      .replace(/newton/gi, 'N')
+      .replace(/hertz/gi, 'Hz')
+      .toLowerCase();
+  }
+  function matchUnit(userStr, acceptedList) {
+    const u = normUnit(userStr);
+    if (!u) return false;
+    return acceptedList.some(a => normUnit(a) === u);
+  }
+  function parseSci(str) {
+    if (!str) return NaN;
+    const cleaned = str.trim()
+      .replace(/×10\^?/gi, 'e')
+      .replace(/\*10\^?/gi, 'e')
+      .replace(/⁻¹/g, '-1').replace(/⁻²/g, '-2').replace(/⁻³/g, '-3').replace(/⁻⁶/g, '-6');
+    return parseFloat(cleaned);
+  }
+
+  // =========================================================
+  // AUDIO ENGINE (Speed of Sound)
   // =========================================================
   let audioCtx = null, oscNode = null, gainNode = null;
   function setSoundTone(active, freq, vol) {
@@ -456,10 +604,8 @@
     if (!oscNode) {
       oscNode = audioCtx.createOscillator();
       gainNode = audioCtx.createGain();
-      oscNode.type = 'sine';
-      gainNode.gain.value = 0;
-      oscNode.connect(gainNode);
-      gainNode.connect(audioCtx.destination);
+      oscNode.type = 'sine'; gainNode.gain.value = 0;
+      oscNode.connect(gainNode); gainNode.connect(audioCtx.destination);
       oscNode.start();
     }
     oscNode.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.02);
@@ -470,43 +616,30 @@
   }
 
   // =========================================================
-  // FIXED WOODEN RULER (Exact absolute integer millimeter ticks!)
+  // WOODEN RULER & STOPWATCH
   // =========================================================
   function drawWoodenRuler(ctx, x, y, w, h, startCm, endCm, zeroMarkCm = 10, ticksSide = 'left', labelEveryCm = 1) {
     const grad = ctx.createLinearGradient(x, 0, x + w, 0);
-    grad.addColorStop(0, '#c69354');
-    grad.addColorStop(0.5, '#ddb073');
-    grad.addColorStop(1, '#b58042');
-    ctx.fillStyle = grad;
-    ctx.fillRect(x, y, w, h);
-    ctx.strokeStyle = '#6b4423';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(x, y, w, h);
+    grad.addColorStop(0, '#c69354'); grad.addColorStop(0.5, '#ddb073'); grad.addColorStop(1, '#b58042');
+    ctx.fillStyle = grad; ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = '#6b4423'; ctx.lineWidth = 1.5; ctx.strokeRect(x, y, w, h);
 
     const pxPerCm = h / (endCm - startCm);
     const minMm = Math.ceil(startCm * 10);
     const maxMm = Math.floor(endCm * 10);
-
-    ctx.font = 'bold 11px monospace';
-    ctx.textBaseline = 'middle';
+    ctx.font = 'bold 11px monospace'; ctx.textBaseline = 'middle';
 
     for (let mm = minMm; mm <= maxMm; mm++) {
       const cm = mm / 10;
       const py = y + (cm - startCm) * pxPerCm;
-      const isCm = mm % 10 === 0;
-      const isHalf = mm % 5 === 0;
+      const isCm = mm % 10 === 0, isHalf = mm % 5 === 0;
       const tickLen = isCm ? 14 : isHalf ? 9 : 5;
 
       ctx.strokeStyle = (isCm && Math.round(cm) === zeroMarkCm) ? '#b91c1c' : '#2c1810';
       ctx.lineWidth = isCm ? 1.5 : 0.8;
       ctx.beginPath();
-      if (ticksSide === 'right') {
-        ctx.moveTo(x + w, py);
-        ctx.lineTo(x + w - tickLen, py);
-      } else {
-        ctx.moveTo(x, py);
-        ctx.lineTo(x + tickLen, py);
-      }
+      if (ticksSide === 'right') { ctx.moveTo(x + w, py); ctx.lineTo(x + w - tickLen, py); }
+      else { ctx.moveTo(x, py); ctx.lineTo(x + tickLen, py); }
       ctx.stroke();
 
       if (isCm) {
@@ -514,19 +647,13 @@
         if (cmInt % labelEveryCm === 0 || cmInt === zeroMarkCm) {
           ctx.fillStyle = cmInt === zeroMarkCm ? '#b91c1c' : '#2c1810';
           const lbl = cmInt === zeroMarkCm ? `${cmInt} (0)` : String(cmInt);
-          if (ticksSide === 'right') {
-            ctx.textAlign = 'right';
-            ctx.fillText(lbl, x + w - 17, py);
-          } else {
-            ctx.textAlign = 'left';
-            ctx.fillText(lbl, x + 17, py);
-          }
+          if (ticksSide === 'right') { ctx.textAlign = 'right'; ctx.fillText(lbl, x + w - 17, py); }
+          else { ctx.textAlign = 'left'; ctx.fillText(lbl, x + 17, py); }
         }
       }
     }
   }
 
-  // FLOTT Digital Stopwatch
   function drawStopwatch(ctx, cx, cy, elapsedSec, running) {
     ctx.save();
     ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 5;
@@ -535,8 +662,7 @@
     ctx.save(); ctx.translate(cx - 42, cy - 42); ctx.rotate(-0.6); ctx.fillRect(-7, -10, 14, 14); ctx.restore();
     ctx.save(); ctx.translate(cx + 42, cy - 42); ctx.rotate(0.6); ctx.fillRect(-7, -10, 14, 14); ctx.restore();
 
-    ctx.fillStyle = '#1f2937';
-    ctx.beginPath(); ctx.arc(cx, cy, 56, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1f2937'; ctx.beginPath(); ctx.arc(cx, cy, 56, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3; ctx.stroke();
     ctx.strokeStyle = running ? '#22c55e' : '#0284c7'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(cx, cy, 48, 0, Math.PI * 2); ctx.stroke();
@@ -549,13 +675,10 @@
     ctx.fillStyle = '#b8c7b0'; ctx.fillRect(cx - 38, cy - 16, 76, 30);
     ctx.strokeStyle = '#4b5563'; ctx.lineWidth = 1.5; ctx.strokeRect(cx - 38, cy - 16, 76, 30);
 
-    const mins = Math.floor(elapsedSec / 60);
-    const secs = elapsedSec % 60;
-    const secInt = Math.floor(secs);
+    const mins = Math.floor(elapsedSec / 60), secs = elapsedSec % 60, secInt = Math.floor(secs);
     const centis = Math.floor((secs - secInt) * 100);
     const str = `${String(mins).padStart(2,'0')}:${String(secInt).padStart(2,'0')}.${String(centis).padStart(2,'0')}`;
-    ctx.fillStyle = '#111827'; ctx.font = 'bold 15px monospace';
-    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#111827'; ctx.font = 'bold 15px monospace'; ctx.textBaseline = 'middle';
     ctx.fillText(str, cx, cy - 1);
     ctx.fillStyle = running ? '#4ade80' : '#f87171'; ctx.font = 'bold 8px sans-serif';
     ctx.fillText(running ? '● RUNNING' : '■ STOPPED', cx, cy + 28);
@@ -563,34 +686,31 @@
   }
 
   // =========================================================
-  // MILLIMETER GRAPH PAPER + INTERACTIVE QUIZ PLOTTING
+  // MILLIMETER GRAPH PAPER
   // =========================================================
   const GPAD = { l: 62, r: 24, t: 32, b: 52 };
   let activeGraphCfg = null;
-  let quizUserPoints = [];
-  let quizUserLinePts = [];
-  let quizDrawingLine = false;
+  let quizUserPoints = [], quizUserLinePts = [], quizDrawingLine = false;
 
   function graphPxToVal(px, py, cfg) {
     const W = graphCanvas.width, H = graphCanvas.height;
     const gw = W - GPAD.l - GPAD.r, gh = H - GPAD.t - GPAD.b;
-    const x = cfg.xMin + ((px - GPAD.l) / gw) * (cfg.xMax - cfg.xMin);
-    const y = cfg.yMin + ((GPAD.t + gh - py) / gh) * (cfg.yMax - cfg.yMin);
-    return { x, y };
+    return {
+      x: cfg.xMin + ((px - GPAD.l) / gw) * (cfg.xMax - cfg.xMin),
+      y: cfg.yMin + ((GPAD.t + gh - py) / gh) * (cfg.yMax - cfg.yMin)
+    };
   }
 
   function drawLabGraph(cfg) {
     activeGraphCfg = cfg;
     const W = graphCanvas.width, H = graphCanvas.height;
     gctx.clearRect(0, 0, W, H);
-    gctx.fillStyle = '#ffffff';
-    gctx.fillRect(0, 0, W, H);
+    gctx.fillStyle = '#ffffff'; gctx.fillRect(0, 0, W, H);
 
     const gw = W - GPAD.l - GPAD.r, gh = H - GPAD.t - GPAD.b;
     const { xMin, xMax, yMin, yMax, xStep, yStep } = cfg;
     const toPxX = x => GPAD.l + ((x - xMin) / (xMax - xMin)) * gw;
     const toPxY = y => GPAD.t + gh - ((y - yMin) / (yMax - yMin)) * gh;
-
     const numMajorX = Math.round((xMax - xMin) / xStep);
     const numMajorY = Math.round((yMax - yMin) / yStep);
 
@@ -614,9 +734,7 @@
       gctx.beginPath(); gctx.moveTo(GPAD.l, y); gctx.lineTo(GPAD.l + gw, y); gctx.stroke();
     }
 
-    gctx.strokeStyle = '#2563eb'; gctx.lineWidth = 2;
-    gctx.strokeRect(GPAD.l, GPAD.t, gw, gh);
-
+    gctx.strokeStyle = '#2563eb'; gctx.lineWidth = 2; gctx.strokeRect(GPAD.l, GPAD.t, gw, gh);
     const axisX = toPxX(0), axisY = toPxY(0);
     gctx.strokeStyle = '#dc2626'; gctx.lineWidth = 2.2;
     if (axisX >= GPAD.l && axisX <= GPAD.l + gw) {
@@ -642,13 +760,11 @@
     gctx.textAlign = 'left'; gctx.fillText(cfg.yLabel, GPAD.l + 8, GPAD.t - 16);
     gctx.textAlign = 'right'; gctx.fillText(cfg.xLabel, GPAD.l + gw, GPAD.t + gh + 32);
 
-    // Practice / Model Line
     if (cfg.line) {
       const { m, b } = cfg.line;
       gctx.save();
       gctx.beginPath(); gctx.rect(GPAD.l, GPAD.t, gw, gh); gctx.clip();
-      gctx.strokeStyle = cfg.lineColor || '#1d4ed8';
-      gctx.lineWidth = 2.2;
+      gctx.strokeStyle = cfg.lineColor || '#1d4ed8'; gctx.lineWidth = 2.2;
       gctx.beginPath();
       gctx.moveTo(toPxX(xMin), toPxY(m * xMin + b));
       gctx.lineTo(toPxX(xMax), toPxY(m * xMax + b));
@@ -670,12 +786,10 @@
       gctx.restore();
     }
 
-    // Quiz User-drawn Line (2 clicked points extended across graph)
     if (quizMode && quizUserLinePts.length === 2) {
       const [p1, p2] = quizUserLinePts;
       if (Math.abs(p2.x - p1.x) > 1e-6) {
-        const m = (p2.y - p1.y) / (p2.x - p1.x);
-        const b = p1.y - m * p1.x;
+        const m = (p2.y - p1.y) / (p2.x - p1.x), b = p1.y - m * p1.x;
         gctx.save();
         gctx.beginPath(); gctx.rect(GPAD.l, GPAD.t, gw, gh); gctx.clip();
         gctx.strokeStyle = '#0284c7'; gctx.lineWidth = 2.4;
@@ -700,10 +814,8 @@
       }
     }
 
-    // Points
-    const ptsToDraw = cfg.points || [];
     gctx.fillStyle = '#0f172a';
-    for (const p of ptsToDraw) {
+    for (const p of (cfg.points || [])) {
       if (isNaN(p.x) || isNaN(p.y)) continue;
       const px = toPxX(p.x), py = toPxY(p.y);
       if (px >= GPAD.l - 4 && px <= GPAD.l + gw + 4 && py >= GPAD.t - 4 && py <= GPAD.t + gh + 4) {
@@ -711,7 +823,6 @@
       }
     }
 
-    // Quiz user plotted dots (blue)
     if (quizMode) {
       for (const p of quizUserPoints) {
         gctx.fillStyle = '#0284c7';
@@ -723,18 +834,6 @@
         gctx.beginPath(); gctx.arc(toPxX(p.x), toPxY(p.y), 5, 0, Math.PI * 2); gctx.fill();
       }
     }
-  }
-
-  function clearGraphPlaceholder(msg) {
-    activeGraphCfg = null;
-    const W = graphCanvas.width, H = graphCanvas.height;
-    gctx.clearRect(0, 0, W, H);
-    gctx.fillStyle = '#f8fafc';
-    gctx.fillRect(0, 0, W, H);
-    gctx.fillStyle = '#64748b';
-    gctx.font = 'bold 14px sans-serif';
-    gctx.textAlign = 'center'; gctx.textBaseline = 'middle';
-    gctx.fillText(msg || 'التجربة بدون رسم بياني', W / 2, H / 2);
   }
 
   function fitOrigin(pts) {
@@ -753,7 +852,6 @@
     return { m, b };
   }
 
-  // Interactive Quiz Graph Canvas Events
   graphCanvas.addEventListener('mousemove', e => {
     if (!quizMode || !activeGraphCfg) return;
     const rect = graphCanvas.getBoundingClientRect();
@@ -770,24 +868,18 @@
     let { x, y } = graphPxToVal(px, py, activeGraphCfg);
     if (x < activeGraphCfg.xMin || x > activeGraphCfg.xMax || y < activeGraphCfg.yMin || y > activeGraphCfg.yMax) return;
 
-    // Gentle snap to student's own entered table point if very close!
     const exp = EXPERIMENTS[currentExpId];
     if (!quizDrawingLine && exp.getStudentPoints) {
       const tolX = (activeGraphCfg.xMax - activeGraphCfg.xMin) * 0.03;
       const tolY = (activeGraphCfg.yMax - activeGraphCfg.yMin) * 0.03;
       for (const tp of exp.getStudentPoints()) {
-        if (Math.abs(tp.x - x) < tolX && Math.abs(tp.y - y) < tolY) {
-          x = tp.x; y = tp.y; break;
-        }
+        if (Math.abs(tp.x - x) < tolX && Math.abs(tp.y - y) < tolY) { x = tp.x; y = tp.y; break; }
       }
     }
 
     if (quizDrawingLine) {
-      // Snap to (0,0) if clicked near origin
       if (Math.abs(x) < (activeGraphCfg.xMax - activeGraphCfg.xMin) * 0.035 &&
-          Math.abs(y) < (activeGraphCfg.yMax - activeGraphCfg.yMin) * 0.035) {
-        x = 0; y = 0;
-      }
+          Math.abs(y) < (activeGraphCfg.yMax - activeGraphCfg.yMin) * 0.035) { x = 0; y = 0; }
       if (quizUserLinePts.length >= 2) quizUserLinePts = [];
       quizUserLinePts.push({ x, y });
       if (quizUserLinePts.length === 2) quizDrawingLine = false;
@@ -801,7 +893,7 @@
   });
 
   // =========================================================
-  // GLOBAL STATE & SHARED APPARATUS CHIPS FOR QUIZ
+  // GLOBAL STATE & APPARATUS POOL
   // =========================================================
   let currentExpId = 'hooke';
   let quizMode = false;
@@ -823,49 +915,41 @@
     subAr: "قانون هوك — ضبط المؤشر على 10 cm وتعيين ثابت السوستة K",
     apparatus: ["Spring", "Red Pointer", "Wooden Ruler", "Weights & Hook", "Stand"],
     steps: [
-      "اضبط ارتفاع المسمار بحيث يقف المؤشر الأحمر عند علامة <b>10 cm</b> (ودي تمثل الصفر).",
-      "أضف الهوك (10g = 0.1N) + وزنة واحدة (10g) لتحصل على <b>0.2 N</b>.",
-      "اقرأ وضع المؤشر في نافذة الزووم واطرح منه <b>10 cm</b> للحصول على <b>ΔL</b>.",
-      "كرر عند <b>0.4, 0.6, 0.8, 1.0 N</b> (كل وزنة = 0.1 N).",
+      "اضبط ارتفاع المسمار بحيث يقف المؤشر الأحمر عند علامة <b>10 cm</b> (الصفر).",
+      "أضف الهوك (10g = 0.1N) + وزنة (10g) لتحصل على <b>0.2 N</b>.",
+      "اقرأ وضع المؤشر في الزووم واطرح منه <b>10 cm</b> للحصول على <b>ΔL</b>.",
+      "كرر عند <b>0.4, 0.6, 0.8, 1.0 N</b>.",
       "ارسم <b>F (N)</b> على الـ Y و <b>ΔL (m)×10⁻²</b> على الـ X واحسب الميل <b>K = Slope</b>."
     ],
     state: {
-      kTrue: 9.2,
-      clampOffsetCm: 8.8,
-      hasHook: false,
-      weightsCount: 0,
-      yCm: 8.8,
-      vy: 0,
+      kTrue: 9.2, clampOffsetCm: 8.8, hasHook: false, weightsCount: 0, yCm: 8.8, vy: 0,
       rows: [0.2, 0.4, 0.6, 0.8, 1.0].map(f => ({ f, dl: '' }))
     },
     quizMeta: {
-      xVar: 'ΔL', xUnit: 'm', xPow: '-2',
-      yVar: 'F', yUnit: 'N',
-      slopeUnit: 'N/m', finalName: 'K', finalUnit: 'N/m',
+      tableHeaderChecks: [
+        { id: 'qTH1', acc: ['N'], label: 'F unit (N)' },
+        { id: 'qTH2', acc: ['m'], label: 'ΔL unit (m)' },
+        { id: 'qTH2p', acc: ['-2'], label: 'ΔL factor (10^-2)' }
+      ],
+      xVars: ['ΔL', 'L', 'dl', 'x'], xUnits: ['m'], xPow: '-2',
+      yVars: ['F', 'W'], yUnits: ['N'], yPow: '0',
+      slopeUnits: ['N/m', 'Nm^-1'], finalName: 'K', finalUnits: ['N/m', 'Nm^-1'],
       hintLaw: 'Slope = (y₂ - y₁) / [(x₂ - x₁) × 10⁻²]  |  K = Slope (N/m)',
       graphCfg: { xLabel: ' ', yLabel: ' ', xMin: 0, xMax: 14, xStep: 1, yMin: 0, yMax: 1.1, yStep: 0.1 }
     },
     init() {
       document.getElementById('givenParamsBox').style.display = 'none';
       document.getElementById('graphWrap').style.display = 'block';
-      this.renderControls();
-      this.renderTable();
-      drawLabGraph({
-        xLabel: quizMode ? '' : 'ΔL (m) × 10⁻²', yLabel: quizMode ? '' : 'F (N)',
-        xMin: 0, xMax: 14, xStep: 1, yMin: 0, yMax: 1.1, yStep: 0.1, points: []
-      });
+      this.renderControls(); this.renderTable();
+      drawLabGraph({ xLabel: quizMode ? '' : 'ΔL (m) × 10⁻²', yLabel: quizMode ? '' : 'F (N)', xMin: 0, xMax: 14, xStep: 1, yMin: 0, yMax: 1.1, yStep: 0.1, points: [] });
     },
     randomize() {
       this.state.kTrue = +(7.5 + Math.random() * 6.5).toFixed(2);
-      this.state.clampOffsetCm = 8.4;
-      this.state.yCm = 8.4;
-      this.state.hasHook = false;
-      this.state.weightsCount = 0;
+      this.state.clampOffsetCm = 8.4; this.state.yCm = 8.4; this.state.hasHook = false; this.state.weightsCount = 0;
       this.state.rows.forEach(r => r.dl = '');
     },
     reset() {
-      this.state.clampOffsetCm = 8.8; this.state.hasHook = false;
-      this.state.weightsCount = 0; this.state.yCm = 8.8; this.state.vy = 0;
+      this.state.clampOffsetCm = 8.8; this.state.hasHook = false; this.state.weightsCount = 0; this.state.yCm = 8.8; this.state.vy = 0;
       if (!quizMode) this.state.kTrue = 9.2;
       this.state.rows.forEach(r => r.dl = '');
       this.init();
@@ -873,8 +957,7 @@
     getForceN() { return this.state.hasHook ? +(0.1 * (1 + this.state.weightsCount)).toFixed(1) : 0; },
     getTargetCm() { return this.state.clampOffsetCm + (this.getForceN() / this.state.kTrue) * 100; },
     renderControls() {
-      const box = document.getElementById('controlsBox');
-      const s = this.state;
+      const box = document.getElementById('controlsBox'), s = this.state;
       box.innerHTML = `
         <div class="ctrl-row">
           <div class="ctrl-group">
@@ -888,29 +971,18 @@
           <button class="btn ${s.hasHook ? 'active-toggle' : ''}" id="hkToggleHook">${s.hasHook ? '✓ الحامل متركب (10g = 0.1N)' : '＋ ركب الحامل (10g = 0.1N)'}</button>
           <button class="btn" id="hkAddW">＋ أضف وزنة (10g / 0.1N)</button>
           <button class="btn" id="hkRemW">－ شيل وزنة</button>
-          <button class="btn warn" id="hkStabilize">✋ ثبت السوستة بالراحة</button>
+          <button class="btn warn" id="hkStabilize">✋ ثبت السوستة</button>
           <span class="status-pill practice ltr">F = ${this.getForceN().toFixed(1)} N</span>
-        </div>
-      `;
+        </div>`;
       document.getElementById('hkClampSlider').oninput = e => {
         s.clampOffsetCm = +e.target.value;
         if (!quizMode) document.getElementById('hkClampVal').textContent = s.clampOffsetCm.toFixed(1) + ' cm';
       };
       const zb = document.getElementById('hkZeroBtn');
-      if (zb) zb.onclick = () => {
-        s.clampOffsetCm = 10.0;
-        document.getElementById('hkClampSlider').value = 10.0;
-        document.getElementById('hkClampVal').textContent = '10.0 cm';
-      };
-      document.getElementById('hkToggleHook').onclick = () => {
-        s.hasHook = !s.hasHook; if (!s.hasHook) s.weightsCount = 0; s.vy += 8; this.renderControls();
-      };
-      document.getElementById('hkAddW').onclick = () => {
-        if (!s.hasHook) s.hasHook = true; if (s.weightsCount < 9) { s.weightsCount++; s.vy += 12; } this.renderControls();
-      };
-      document.getElementById('hkRemW').onclick = () => {
-        if (s.weightsCount > 0) { s.weightsCount--; s.vy -= 10; } this.renderControls();
-      };
+      if (zb) zb.onclick = () => { s.clampOffsetCm = 10.0; document.getElementById('hkClampSlider').value = 10.0; document.getElementById('hkClampVal').textContent = '10.0 cm'; };
+      document.getElementById('hkToggleHook').onclick = () => { s.hasHook = !s.hasHook; if (!s.hasHook) s.weightsCount = 0; s.vy += 8; this.renderControls(); };
+      document.getElementById('hkAddW').onclick = () => { if (!s.hasHook) s.hasHook = true; if (s.weightsCount < 9) { s.weightsCount++; s.vy += 12; } this.renderControls(); };
+      document.getElementById('hkRemW').onclick = () => { if (s.weightsCount > 0) { s.weightsCount--; s.vy -= 10; } this.renderControls(); };
       document.getElementById('hkStabilize').onclick = () => { s.yCm = this.getTargetCm(); s.vy = 0; };
     },
     update(dt) {
@@ -920,14 +992,10 @@
     draw(ctx, W, H) {
       ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = '#d6b384'; ctx.fillRect(0, H - 52, W, 52);
-
-      // Stand
       ctx.fillStyle = '#1e293b'; ctx.fillRect(140, H - 68, 220, 20);
       ctx.fillStyle = '#94a3b8'; ctx.fillRect(185, 22, 10, H - 90);
 
-      // Ruler with ticks on RIGHT edge facing spring, numbers on LEFT!
-      const rulerStart = 7, rulerEnd = 26;
-      const rulerX = 210, rulerY = 30, rulerW = 58, rulerH = H - 105;
+      const rulerStart = 7, rulerEnd = 26, rulerX = 210, rulerY = 30, rulerW = 58, rulerH = H - 105;
       drawWoodenRuler(ctx, rulerX, rulerY, rulerW, rulerH, rulerStart, rulerEnd, 10, 'right', 1);
       const cmToPx = cm => rulerY + ((cm - rulerStart) / (rulerEnd - rulerStart)) * rulerH;
 
@@ -935,24 +1003,14 @@
       ctx.fillStyle = '#111827'; ctx.fillRect(178, clampY - 8, 155, 16);
       ctx.fillStyle = '#cbd5e1'; ctx.fillRect(166, clampY - 4, 12, 8);
 
-      const pointerY = cmToPx(this.state.yCm);
-      const springX = 325;
-      const coils = 16, springLen = Math.max(24, pointerY - clampY - 8);
-      ctx.strokeStyle = '#475569'; ctx.lineWidth = 2.6;
-      ctx.beginPath(); ctx.moveTo(springX, clampY + 8);
-      for (let i = 0; i <= coils; i++) {
-        ctx.lineTo(springX + (i % 2 === 0 ? -12 : 12), clampY + 8 + (i / coils) * springLen);
-      }
+      const pointerY = cmToPx(this.state.yCm), springX = 325, coils = 16, springLen = Math.max(24, pointerY - clampY - 8);
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(springX, clampY + 8);
+      for (let i = 0; i <= coils; i++) ctx.lineTo(springX + (i % 2 === 0 ? -12 : 12), clampY + 8 + (i / coils) * springLen);
       ctx.lineTo(springX, pointerY); ctx.stroke();
 
-      // Red Pointer touching right edge of ruler cleanly!
-      ctx.fillStyle = '#ef4444';
-      ctx.beginPath();
-      ctx.moveTo(rulerX + rulerW, pointerY);
-      ctx.lineTo(rulerX + rulerW + 14, pointerY - 6);
-      ctx.lineTo(springX, pointerY - 3);
-      ctx.lineTo(springX, pointerY + 3);
-      ctx.lineTo(rulerX + rulerW + 14, pointerY + 6);
+      ctx.fillStyle = '#ef4444'; ctx.beginPath();
+      ctx.moveTo(rulerX + rulerW, pointerY); ctx.lineTo(rulerX + rulerW + 14, pointerY - 6);
+      ctx.lineTo(springX, pointerY - 3); ctx.lineTo(springX, pointerY + 3); ctx.lineTo(rulerX + rulerW + 14, pointerY + 6);
       ctx.closePath(); ctx.fill();
 
       if (this.state.hasHook) {
@@ -961,52 +1019,35 @@
         ctx.fillStyle = '#ca8a04'; ctx.fillRect(springX - 18, pointerY + 38, 36, 7);
         for (let w = 0; w < this.state.weightsCount; w++) {
           const wy = pointerY + 38 - (w + 1) * 7;
-          ctx.fillStyle = w % 2 === 0 ? '#eab308' : '#d97706';
-          ctx.fillRect(springX - 17, wy, 34, 6.5);
+          ctx.fillStyle = w % 2 === 0 ? '#eab308' : '#d97706'; ctx.fillRect(springX - 17, wy, 34, 6.5);
           ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 1; ctx.strokeRect(springX - 17, wy, 34, 6.5);
         }
       }
 
-      // Magnifier Zoom Window (exact aligned ticks!)
       const zx = 465, zy = 40, zw = 315, zh = 270;
       ctx.fillStyle = '#ffffff'; ctx.fillRect(zx, zy, zw, zh);
       ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 3; ctx.strokeRect(zx, zy, zw, zh);
-
-      ctx.save();
-      ctx.beginPath(); ctx.rect(zx + 2, zy + 2, zw - 4, zh - 4); ctx.clip();
-      const centerCm = this.state.yCm;
-      const zoomPxPerCm = 52;
-      const zStart = centerCm - 2.6, zEnd = centerCm + 2.6;
-      const rzx = zx + 38, rzw = 95;
-      const rzy = zy + zh / 2 - (centerCm - zStart) * zoomPxPerCm;
-      drawWoodenRuler(ctx, rzx, rzy, rzw, (zEnd - zStart) * zoomPxPerCm, zStart, zEnd, 10, 'right', 1);
-
+      ctx.save(); ctx.beginPath(); ctx.rect(zx + 2, zy + 2, zw - 4, zh - 4); ctx.clip();
+      const centerCm = this.state.yCm, zoomPxPerCm = 52, zStart = centerCm - 2.6, zEnd = centerCm + 2.6, rzx = zx + 38, rzw = 95;
+      drawWoodenRuler(ctx, rzx, zy + zh / 2 - (centerCm - zStart) * zoomPxPerCm, rzw, (zEnd - zStart) * zoomPxPerCm, zStart, zEnd, 10, 'right', 1);
       const zPy = zy + zh / 2;
-      ctx.fillStyle = '#ef4444';
-      ctx.beginPath();
-      ctx.moveTo(rzx + rzw, zPy);
-      ctx.lineTo(rzx + rzw + 22, zPy - 8);
-      ctx.lineTo(zx + zw - 20, zPy - 4);
-      ctx.lineTo(zx + zw - 20, zPy + 4);
-      ctx.lineTo(rzx + rzw + 22, zPy + 8);
-      ctx.closePath(); ctx.fill();
-      ctx.restore();
-
+      ctx.fillStyle = '#ef4444'; ctx.beginPath();
+      ctx.moveTo(rzx + rzw, zPy); ctx.lineTo(rzx + rzw + 22, zPy - 8);
+      ctx.lineTo(zx + zw - 20, zPy - 4); ctx.lineTo(zx + zw - 20, zPy + 4); ctx.lineTo(rzx + rzw + 22, zPy + 8);
+      ctx.closePath(); ctx.fill(); ctx.restore();
       ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left';
       ctx.fillText('🔍 Zoom: Pointer vs Ruler', zx + 6, zy - 12);
 
-      // Info readout (Hidden in Quiz Mode!)
       ctx.fillStyle = '#0f172a'; ctx.fillRect(zx, zy + zh + 18, zw, 105);
       const F = this.getForceN();
       ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 14px sans-serif';
       ctx.fillText(`Force F = ${F.toFixed(1)} N (${Math.round(F * 100)} g)`, zx + 14, zy + zh + 44);
       if (quizMode) {
         ctx.fillStyle = '#facc15'; ctx.font = 'bold 13px sans-serif';
-        ctx.fillText('Quiz Mode: Read the ruler zoom & subtract 10!', zx + 14, zy + zh + 76);
+        ctx.fillText('Quiz Mode: Read the ruler & subtract 10!', zx + 14, zy + zh + 76);
       } else {
-        const dl = this.state.yCm - 10.0;
         ctx.fillStyle = '#f8fafc'; ctx.fillText(`Ruler Reading = ${this.state.yCm.toFixed(2)} cm`, zx + 14, zy + zh + 70);
-        ctx.fillStyle = '#4ade80'; ctx.fillText(`ΔL = Reading - 10.0 = ${dl.toFixed(2)} cm`, zx + 14, zy + zh + 98);
+        ctx.fillStyle = '#4ade80'; ctx.fillText(`ΔL = Reading - 10.0 = ${(this.state.yCm - 10).toFixed(2)} cm`, zx + 14, zy + zh + 98);
       }
     },
     renderTable() {
@@ -1017,52 +1058,33 @@
       const rowsHTML = this.state.rows.map((r, i) => `
         <tr><td><strong>${r.f.toFixed(1)}</strong></td>
         <td><input type="number" step="0.01" data-row="${i}" value="${r.dl}" placeholder="cm"></td></tr>`).join('');
-      document.getElementById('tableWrap').innerHTML = `
-        <table class="lab-table"><thead><tr>${unitHeader}</tr></thead><tbody>${rowsHTML}</tbody></table>`;
+      document.getElementById('tableWrap').innerHTML = `<table class="lab-table"><thead><tr>${unitHeader}</tr></thead><tbody>${rowsHTML}</tbody></table>`;
       document.querySelectorAll('#tableWrap input[data-row]').forEach(inp => {
         inp.oninput = e => { this.state.rows[+e.target.dataset.row].dl = e.target.value; };
       });
     },
-    getStudentPoints() {
-      return this.state.rows.filter(r => r.dl !== '' && !isNaN(+r.dl)).map(r => ({ x: +r.dl, y: r.f }));
-    },
+    getStudentPoints() { return this.state.rows.filter(r => r.dl !== '' && !isNaN(+r.dl)).map(r => ({ x: +r.dl, y: r.f })); },
     recordReading() {
-      const F = this.getForceN();
-      const row = this.state.rows.find(r => Math.abs(r.f - F) < 0.01);
-      if (!row) { alert('اختار وزن مطابق للجدول: 0.2 أو 0.4 أو 0.6 أو 0.8 أو 1.0 N'); return; }
-      row.dl = +(this.state.yCm - 10.0).toFixed(2);
-      this.renderTable();
+      const F = this.getForceN(), row = this.state.rows.find(r => Math.abs(r.f - F) < 0.01);
+      if (!row) { alert('اختار وزن مطابق للجدول: 0.2..1.0 N'); return; }
+      row.dl = +(this.state.yCm - 10.0).toFixed(2); this.renderTable();
     },
     calcCols() { this.recordReading(); },
     getModelSolution() {
       const k = this.state.kTrue;
-      return {
-        pts: this.state.rows.map(r => ({ x: +((r.f / k) * 100).toFixed(2), y: r.f })),
-        slope: k,
-        finalVal: k,
-        line: { m: k / 100, b: 0 }
-      };
+      return { pts: this.state.rows.map(r => ({ x: +((r.f / k) * 100).toFixed(2), y: r.f })), slope: k, finalVal: k, line: { m: k / 100, b: 0 } };
     },
     plot() {
       const pts = this.getStudentPoints();
       if (pts.length < 2) { alert('سجّل نقطتين على الأقل!'); return; }
-      const slopeCm = fitOrigin(pts);
-      const xRef = pts[Math.min(1, pts.length - 1)].x;
-      const yRef = +(slopeCm * xRef).toFixed(3);
-      const kVal = slopeCm * 100;
-      drawLabGraph({
-        xLabel: 'ΔL (m) × 10⁻²', yLabel: 'F (N)',
-        xMin: 0, xMax: 14, xStep: 1, yMin: 0, yMax: 1.1, yStep: 0.1,
-        points: pts, line: { m: slopeCm, b: 0 }, slopeMark: { x1: 0, y1: 0, x2: xRef, y2: yRef }
-      });
-      document.getElementById('resultBox').innerHTML = `
-        <div class="ltr"><strong>Slope</strong> = (${yRef} - 0) / [(${xRef} - 0) × 10⁻²] = <strong>${kVal.toFixed(2)} N/m</strong></div>
-        <div class="ltr"><span class="formula-badge">K = Slope = ${kVal.toFixed(2)} N/m</span> (الحقيقي: ${this.state.kTrue.toFixed(2)} N/m)</div>`;
+      const slopeCm = fitOrigin(pts), xRef = pts[Math.min(1, pts.length - 1)].x, yRef = +(slopeCm * xRef).toFixed(3), kVal = slopeCm * 100;
+      drawLabGraph({ xLabel: 'ΔL (m) × 10⁻²', yLabel: 'F (N)', xMin: 0, xMax: 14, xStep: 1, yMin: 0, yMax: 1.1, yStep: 0.1, points: pts, line: { m: slopeCm, b: 0 }, slopeMark: { x1: 0, y1: 0, x2: xRef, y2: yRef } });
+      document.getElementById('resultBox').innerHTML = `<div class="ltr"><strong>Slope</strong> = ${kVal.toFixed(2)} N/m | <span class="formula-badge">K = ${kVal.toFixed(2)} N/m</span> (الحقيقي: ${this.state.kTrue.toFixed(2)})</div>`;
     }
   };
 
   // =========================================================
-  // 2. ARCHIMEDES' PRINCIPLE (Fixed Water Below Block at V=0!)
+  // 2. ARCHIMEDES' PRINCIPLE
   // =========================================================
   const expArchimedes = {
     title: "2. Archimedes' Principle",
@@ -1070,31 +1092,30 @@
     apparatus: ["Dynamometer", "100 cm³ Mass", "Beaker + Water", "Lab Jack", "Stand"],
     steps: [
       "والجسم بره الماية تماماً (V = 0)، اقرا وزنه في الهواء <b>Wₐ (N)</b>.",
-      "ارفع الـ Lab Jack ليصل سطح الماية لأول خط أحمر (<b>V = 25 cm³</b>) وسجل <b>Ww</b>.",
-      "اكمل للخط التاني (<b>50</b>) والتالت (<b>75</b>) ثم غمر الجسم بالكامل (<b>100 cm³</b>).",
-      "احسب قوة الدفع <span class='formula-badge'>Fb = Wₐ - Ww</span>.",
+      "ارفع الـ Lab Jack لأول خط أحمر (<b>V = 25 cm³</b>) وسجل <b>Ww</b>.",
+      "اكمل لـ <b>50, 75, 100 cm³</b> واحسب <span class='formula-badge'>Fb = Wₐ - Ww</span>.",
       "ارسم <b>Fb (N)</b> على الـ Y و <b>V (m³)×10⁻⁶</b> على الـ X واحسب <b>ρg = Slope</b>."
     ],
-    state: {
-      waTrue: 1.20, rhoGTrue: 9800, jackPct: 0, waMeasured: '',
-      rows: [25, 50, 75, 100].map(v => ({ v, ww: '', fb: '' }))
-    },
+    state: { waTrue: 1.20, rhoGTrue: 9800, jackPct: 0, waMeasured: '', rows: [25, 50, 75, 100].map(v => ({ v, ww: '', fb: '' })) },
     quizMeta: {
-      xVar: 'V', xUnit: 'm³', xPow: '-6',
-      yVar: 'Fb', yUnit: 'N',
-      slopeUnit: 'N/m³', finalName: 'ρg', finalUnit: 'N/m³',
+      tableHeaderChecks: [
+        { id: 'qTHWa', acc: ['N'], label: 'Wa unit (N)' },
+        { id: 'qTH1', acc: ['m³', 'm^3'], label: 'V unit (m³)' },
+        { id: 'qTH1p', acc: ['-6'], label: 'V factor (10^-6)' },
+        { id: 'qTH2', acc: ['N'], label: 'Ww unit (N)' },
+        { id: 'qTH3', acc: ['N'], label: 'Fb unit (N)' }
+      ],
+      xVars: ['V'], xUnits: ['m³', 'm^3'], xPow: '-6',
+      yVars: ['Fb', 'F'], yUnits: ['N'], yPow: '0',
+      slopeUnits: ['N/m³', 'N/m^3'], finalName: 'ρg', finalUnits: ['N/m³', 'N/m^3'],
       hintLaw: 'Fb = Wₐ - Ww  |  Slope = (y₂ - y₁) / [(x₂ - x₁) × 10⁻⁶]  |  ρg = Slope (N/m³)',
       graphCfg: { xLabel: ' ', yLabel: ' ', xMin: 0, xMax: 125, xStep: 25, yMin: 0, yMax: 1.2, yStep: 0.1 }
     },
     init() {
       document.getElementById('givenParamsBox').style.display = 'none';
       document.getElementById('graphWrap').style.display = 'block';
-      this.renderControls();
-      this.renderTable();
-      drawLabGraph({
-        xLabel: quizMode ? '' : 'V (m³) × 10⁻⁶', yLabel: quizMode ? '' : 'Fb (N)',
-        xMin: 0, xMax: 125, xStep: 25, yMin: 0, yMax: 1.2, yStep: 0.1, points: []
-      });
+      this.renderControls(); this.renderTable();
+      drawLabGraph({ xLabel: quizMode ? '' : 'V (m³) × 10⁻⁶', yLabel: quizMode ? '' : 'Fb (N)', xMin: 0, xMax: 125, xStep: 25, yMin: 0, yMax: 1.2, yStep: 0.1, points: [] });
     },
     randomize() {
       this.state.waTrue = +(1.05 + Math.random() * 0.65).toFixed(2);
@@ -1105,24 +1126,14 @@
     reset() {
       this.state.jackPct = 0;
       if (!quizMode) { this.state.waTrue = 1.20; this.state.rhoGTrue = 9800; }
-      this.state.waMeasured = '';
-      this.state.rows.forEach(r => { r.ww = ''; r.fb = ''; });
+      this.state.waMeasured = ''; this.state.rows.forEach(r => { r.ww = ''; r.fb = ''; });
       this.init();
     },
-    // Exact geometry: cylY=230..310 (80px), waterTopY = 330 - (jackPct/100)*114
     getWaterTopY() { return 330 - (this.state.jackPct / 100) * 114; },
-    getSubmergedCm3() {
-      const wy = this.getWaterTopY();
-      if (wy >= 310) return 0;
-      return Math.min(100, ((310 - wy) / 80) * 100);
-    },
-    getCurrentWw() {
-      const fb = this.state.rhoGTrue * (this.getSubmergedCm3() * 1e-6);
-      return Math.max(0, this.state.waTrue - fb);
-    },
+    getSubmergedCm3() { const wy = this.getWaterTopY(); return wy >= 310 ? 0 : Math.min(100, ((310 - wy) / 80) * 100); },
+    getCurrentWw() { return Math.max(0, this.state.waTrue - this.state.rhoGTrue * (this.getSubmergedCm3() * 1e-6)); },
     renderControls() {
-      const box = document.getElementById('controlsBox');
-      const v = this.getSubmergedCm3();
+      const box = document.getElementById('controlsBox'), v = this.getSubmergedCm3();
       box.innerHTML = `
         <div class="ctrl-row">
           <div class="ctrl-group">
@@ -1131,27 +1142,21 @@
             <input type="range" id="arJackSlider" min="0" max="100" step="0.5" value="${this.state.jackPct}">
           </div>
         </div>
-        ${quizMode ? '' : `
-        <div class="ctrl-row">
-          <button class="btn" data-v="0">Air (0 cm³)</button>
-          <button class="btn" data-v="25">¼ (25 cm³)</button>
-          <button class="btn" data-v="50">½ (50 cm³)</button>
-          <button class="btn" data-v="75">¾ (75 cm³)</button>
-          <button class="btn" data-v="100">Full (100 cm³)</button>
-        </div>`}
-      `;
+        ${quizMode ? '' : `<div class="ctrl-row">
+          <button class="btn" data-v="0">Air (0 cm³)</button><button class="btn" data-v="25">¼ (25 cm³)</button>
+          <button class="btn" data-v="50">½ (50 cm³)</button><button class="btn" data-v="75">¾ (75 cm³)</button><button class="btn" data-v="100">Full (100 cm³)</button>
+        </div>`}`;
       document.getElementById('arJackSlider').oninput = e => {
         this.state.jackPct = +e.target.value;
         if (!quizMode) document.getElementById('arVLabel').textContent = this.getSubmergedCm3().toFixed(0) + ' cm³';
       };
       box.querySelectorAll('button[data-v]').forEach(btn => {
         btn.onclick = () => {
-          const targetV = +btn.dataset.v;
-          // Solve waterTopY = 310 - (targetV/100)*80 (or 330 for 0, 220 for 100)
-          const targetWY = targetV === 0 ? 330 : targetV === 100 ? 220 : 310 - (targetV / 100) * 80;
-          this.state.jackPct = ((330 - targetWY) / 114) * 100;
+          const tv = +btn.dataset.v;
+          const twy = tv === 0 ? 330 : tv === 100 ? 220 : 310 - (tv / 100) * 80;
+          this.state.jackPct = ((330 - twy) / 114) * 100;
           document.getElementById('arJackSlider').value = this.state.jackPct;
-          document.getElementById('arVLabel').textContent = targetV + ' cm³';
+          document.getElementById('arVLabel').textContent = tv + ' cm³';
         };
       });
     },
@@ -1159,13 +1164,10 @@
     draw(ctx, W, H) {
       ctx.fillStyle = '#f1f5f9'; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, H - 40, W, 40);
-
-      // Stand
       ctx.fillStyle = '#64748b'; ctx.fillRect(105, 16, 12, H - 56);
       ctx.fillStyle = '#1e293b'; ctx.fillRect(80, H - 52, 230, 16);
       ctx.fillStyle = '#334155'; ctx.fillRect(105, 30, 125, 10);
 
-      // Dynamometer (top y=35..205)
       const dx = 190, dy = 35, dw = 92, dh = 172;
       ctx.fillStyle = '#ffffff'; ctx.fillRect(dx, dy, dw, dh);
       ctx.strokeStyle = '#475569'; ctx.lineWidth = 2; ctx.strokeRect(dx, dy, dw, dh);
@@ -1173,69 +1175,38 @@
       ctx.fillText('DYNAMOMETER', dx + dw / 2, dy + 12);
       ctx.font = 'bold 10px sans-serif'; ctx.fillText('N', dx + 14, dy + 24); ctx.fillText('g', dx + dw - 14, dy + 24);
 
-      const slotX = dx + 35, slotY = dy + 30, slotW = 22, slotH = 128;
+      const slotX = dx + 35, slotY = dy + 30, slotW = 22, slotH = 128, ww = this.getCurrentWw();
       ctx.fillStyle = '#cbd5e1'; ctx.fillRect(slotX, slotY, slotW, slotH);
-      const ww = this.getCurrentWw();
       ctx.fillStyle = '#ea580c'; ctx.fillRect(slotX + 2, slotY, slotW - 4, Math.min(1, ww / 2.0) * slotH);
-
       ctx.strokeStyle = '#0f172a'; ctx.fillStyle = '#0f172a'; ctx.font = '9px monospace';
       for (let i = 0; i <= 20; i++) {
-        const ty = slotY + (i / 20) * slotH;
-        const maj = i % 5 === 0;
+        const ty = slotY + (i / 20) * slotH, maj = i % 5 === 0;
         ctx.lineWidth = maj ? 1.4 : 0.7;
         ctx.beginPath(); ctx.moveTo(slotX - (maj ? 6 : 3), ty); ctx.lineTo(slotX, ty); ctx.stroke();
-        if (maj) {
-          ctx.textAlign = 'right'; ctx.fillText((i * 0.1).toFixed(1), slotX - 8, ty + 3);
-          ctx.textAlign = 'left'; ctx.fillText(String(i * 10), slotX + slotW + 5, ty + 3);
-        }
+        if (maj) { ctx.textAlign = 'right'; ctx.fillText((i * 0.1).toFixed(1), slotX - 8, ty + 3); ctx.textAlign = 'left'; ctx.fillText(String(i * 10), slotX + slotW + 5, ty + 3); }
       }
 
-      // Hanging string + White Cylinder (cylY=230..310, completely clear above water at V=0!)
       const cylW = 68, cylH = 80, cylX = dx + dw / 2 - cylW / 2, cylY = 230;
       ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(dx + dw / 2, dy + dh); ctx.lineTo(dx + dw / 2, cylY); ctx.stroke();
 
-      // Blue Lab Jack & Beaker aligned with exact waterTopY
-      const waterTopY = this.getWaterTopY();
-      const jackTopY = waterTopY + 72; // water surface is 72px above jack top
-      const jackBaseY = H - 52;
+      const waterTopY = this.getWaterTopY(), jackTopY = waterTopY + 72, jackBaseY = H - 52;
       const bkrW = 132, bkrH = 122, bkrX = dx + dw / 2 - bkrW / 2, bkrY = jackTopY - bkrH;
-
-      // Scissor arms
       ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(155, jackBaseY); ctx.lineTo(325, jackTopY + 8);
-      ctx.moveTo(325, jackBaseY); ctx.lineTo(155, jackTopY + 8);
-      ctx.stroke();
-      ctx.fillStyle = '#1d4ed8';
-      ctx.fillRect(145, jackTopY, 190, 12);
-      ctx.fillRect(145, jackBaseY - 8, 190, 10);
-      ctx.fillStyle = '#111827';
-      ctx.fillRect(335, (jackBaseY + jackTopY) / 2 - 8, 22, 16);
+      ctx.beginPath(); ctx.moveTo(155, jackBaseY); ctx.lineTo(325, jackTopY + 8); ctx.moveTo(325, jackBaseY); ctx.lineTo(155, jackTopY + 8); ctx.stroke();
+      ctx.fillStyle = '#1d4ed8'; ctx.fillRect(145, jackTopY, 190, 12); ctx.fillRect(145, jackBaseY - 8, 190, 10);
+      ctx.fillStyle = '#111827'; ctx.fillRect(335, (jackBaseY + jackTopY) / 2 - 8, 22, 16);
 
-      // Cylinder
       ctx.fillStyle = '#ffffff'; ctx.fillRect(cylX, cylY, cylW, cylH);
       ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5; ctx.strokeRect(cylX, cylY, cylW, cylH);
       ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2.4;
-      for (let q = 1; q <= 3; q++) {
-        const ly = cylY + cylH - (q / 4) * cylH;
-        ctx.beginPath(); ctx.moveTo(cylX, ly); ctx.lineTo(cylX + cylW, ly); ctx.stroke();
-      }
+      for (let q = 1; q <= 3; q++) { const ly = cylY + cylH - (q / 4) * cylH; ctx.beginPath(); ctx.moveTo(cylX, ly); ctx.lineTo(cylX + cylW, ly); ctx.stroke(); }
 
-      // Water inside beaker
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.42)';
-      ctx.fillRect(bkrX + 3, waterTopY, bkrW - 6, jackTopY - waterTopY - 2);
-      ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2.2;
-      ctx.beginPath(); ctx.moveTo(bkrX + 3, waterTopY); ctx.lineTo(bkrX + bkrW - 3, waterTopY); ctx.stroke();
-
-      // Beaker glass
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.42)'; ctx.fillRect(bkrX + 3, waterTopY, bkrW - 6, jackTopY - waterTopY - 2);
+      ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(bkrX + 3, waterTopY); ctx.lineTo(bkrX + bkrW - 3, waterTopY); ctx.stroke();
       ctx.strokeStyle = '#475569'; ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(bkrX, bkrY); ctx.lineTo(bkrX, jackTopY); ctx.lineTo(bkrX + bkrW, jackTopY);
-      ctx.lineTo(bkrX + bkrW, bkrY + 10); ctx.lineTo(bkrX + bkrW + 10, bkrY + 3);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(bkrX, bkrY); ctx.lineTo(bkrX, jackTopY); ctx.lineTo(bkrX + bkrW, jackTopY); ctx.lineTo(bkrX + bkrW, bkrY + 10); ctx.lineTo(bkrX + bkrW + 10, bkrY + 3); ctx.stroke();
 
-      // Zoomed Dynamometer Scale on right
       const zx = 460, zy = 35, zw = 320, zh = 270;
       ctx.fillStyle = '#ffffff'; ctx.fillRect(zx, zy, zw, zh);
       ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 3; ctx.strokeRect(zx, zy, zw, zh);
@@ -1245,18 +1216,12 @@
       const zSlotX = zx + 125, zSlotY = zy + 45, zSlotW = 36, zSlotH = 200;
       ctx.fillStyle = '#e2e8f0'; ctx.fillRect(zSlotX, zSlotY, zSlotW, zSlotH);
       ctx.fillStyle = '#ea580c'; ctx.fillRect(zSlotX + 3, zSlotY, zSlotW - 6, (Math.min(1.8, ww) / 1.8) * zSlotH);
-
       ctx.strokeStyle = '#0f172a'; ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px monospace';
       for (let i = 0; i <= 36; i++) {
-        const val = i * 0.05;
-        const ty = zSlotY + (val / 1.8) * zSlotH;
-        const isTenth = i % 2 === 0;
-        const isHalf = i % 10 === 0;
+        const val = i * 0.05, ty = zSlotY + (val / 1.8) * zSlotH, isTenth = i % 2 === 0, isHalf = i % 10 === 0;
         ctx.lineWidth = isHalf ? 2 : isTenth ? 1.2 : 0.7;
         ctx.beginPath(); ctx.moveTo(zSlotX - (isHalf ? 14 : isTenth ? 9 : 5), ty); ctx.lineTo(zSlotX, ty); ctx.stroke();
-        if (isTenth && i % 4 === 0) {
-          ctx.textAlign = 'right'; ctx.fillText(val.toFixed(1) + ' N', zSlotX - 18, ty + 4);
-        }
+        if (isTenth && i % 4 === 0) { ctx.textAlign = 'right'; ctx.fillText(val.toFixed(1) + ' N', zSlotX - 18, ty + 4); }
       }
 
       ctx.fillStyle = '#0f172a'; ctx.fillRect(zx, zy + zh + 18, zw, 105);
@@ -1265,13 +1230,12 @@
         ctx.fillStyle = '#facc15'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left';
         ctx.fillText('Quiz Mode:', zx + 14, zy + zh + 46);
         ctx.fillStyle = '#e2e8f0'; ctx.font = '12px sans-serif';
-        ctx.fillText('Align water with the red bands (25, 50, 75, 100)', zx + 14, zy + zh + 72);
-        ctx.fillText('and read N directly from the zoomed scale.', zx + 14, zy + zh + 94);
+        ctx.fillText('Align water with red bands (25, 50, 75, 100)', zx + 14, zy + zh + 72);
+        ctx.fillText('and read N from the zoomed scale.', zx + 14, zy + zh + 94);
       } else {
         ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'left';
         ctx.fillText(`Submerged Volume V = ${vSub.toFixed(0)} cm³`, zx + 14, zy + zh + 44);
-        ctx.fillStyle = '#4ade80';
-        ctx.fillText(`Dynamometer Reading = ${ww.toFixed(2)} N`, zx + 14, zy + zh + 72);
+        ctx.fillStyle = '#4ade80'; ctx.fillText(`Dynamometer Reading = ${ww.toFixed(2)} N`, zx + 14, zy + zh + 72);
         ctx.fillStyle = '#cbd5e1'; ctx.font = '12px sans-serif';
         ctx.fillText(vSub === 0 ? 'In Air -> Record as Wa' : 'Submerged -> Record as Ww', zx + 14, zy + zh + 98);
       }
@@ -1289,8 +1253,7 @@
         <td><input type="number" step="0.01" data-col="fb" data-row="${i}" value="${r.fb}" placeholder="Wa-Ww"></td></tr>`).join('');
       document.getElementById('tableWrap').innerHTML = `
         <div style="margin-bottom:8px; display:flex; align-items:center; gap:8px; direction:ltr;">
-          <strong>Wₐ =</strong>
-          <input class="q-inp" id="arWaInput" type="number" step="0.01" value="${s.waMeasured}" placeholder="W_air">
+          <strong>Wₐ =</strong><input class="q-inp" id="arWaInput" type="number" step="0.01" value="${s.waMeasured}" placeholder="W_air">
           <span>( ${quizMode ? '<input class="q-inp sm" id="qTHWa" placeholder="unit" style="width:46px;">' : 'N'} )</span>
         </div>
         <table class="lab-table"><thead><tr>${headHTML}</tr></thead><tbody>${rowsHTML}</tbody></table>`;
@@ -1299,12 +1262,9 @@
         inp.oninput = e => { s.rows[+e.target.dataset.row][e.target.dataset.col] = e.target.value; };
       });
     },
-    getStudentPoints() {
-      return this.state.rows.filter(r => r.fb !== '' && !isNaN(+r.fb)).map(r => ({ x: r.v, y: +r.fb }));
-    },
+    getStudentPoints() { return this.state.rows.filter(r => r.fb !== '' && !isNaN(+r.fb)).map(r => ({ x: r.v, y: +r.fb })); },
     recordReading() {
-      const v = Math.round(this.getSubmergedCm3());
-      const ww = +this.getCurrentWw().toFixed(2);
+      const v = Math.round(this.getSubmergedCm3()), ww = +this.getCurrentWw().toFixed(2);
       if (v === 0) { this.state.waMeasured = ww; this.renderTable(); return; }
       const row = this.state.rows.find(r => Math.abs(r.v - v) <= 2);
       if (!row) { alert('اضبط منسوب الماية عند 0 أو 25 أو 50 أو 75 أو 100 cm³'); return; }
@@ -1318,92 +1278,69 @@
     },
     getModelSolution() {
       const rg = this.state.rhoGTrue;
-      return {
-        pts: this.state.rows.map(r => ({ x: r.v, y: +(rg * r.v * 1e-6).toFixed(2) })),
-        slope: rg, finalVal: rg, line: { m: rg * 1e-6, b: 0 }
-      };
+      return { pts: this.state.rows.map(r => ({ x: r.v, y: +(rg * r.v * 1e-6).toFixed(2) })), slope: rg, finalVal: rg, line: { m: rg * 1e-6, b: 0 } };
     },
     plot() {
       this.calcCols();
       const pts = this.getStudentPoints();
       if (pts.length < 2) { alert('سجّل قراءتين على الأقل!'); return; }
-      const slopePerCm3 = fitOrigin(pts);
-      const xRef = 75, yRef = +(slopePerCm3 * xRef).toFixed(3);
-      const rhoG = slopePerCm3 * 1e6;
-      drawLabGraph({
-        xLabel: 'V (m³) × 10⁻⁶', yLabel: 'Fb (N)',
-        xMin: 0, xMax: 125, xStep: 25, yMin: 0, yMax: 1.2, yStep: 0.1,
-        points: pts, line: { m: slopePerCm3, b: 0 }, slopeMark: { x1: 0, y1: 0, x2: xRef, y2: yRef }
-      });
-      document.getElementById('resultBox').innerHTML = `
-        <div class="ltr"><strong>Slope</strong> = (${yRef} - 0) / [(75 - 0) × 10⁻⁶] = <strong>${rhoG.toFixed(1)} N/m³</strong></div>
-        <div class="ltr"><span class="formula-badge">ρg = Slope = ${rhoG.toFixed(1)} N/m³</span> (الحقيقي: ${this.state.rhoGTrue} N/m³)</div>`;
+      const slopePerCm3 = fitOrigin(pts), xRef = 75, yRef = +(slopePerCm3 * xRef).toFixed(3), rhoG = slopePerCm3 * 1e6;
+      drawLabGraph({ xLabel: 'V (m³) × 10⁻⁶', yLabel: 'Fb (N)', xMin: 0, xMax: 125, xStep: 25, yMin: 0, yMax: 1.2, yStep: 0.1, points: pts, line: { m: slopePerCm3, b: 0 }, slopeMark: { x1: 0, y1: 0, x2: xRef, y2: yRef } });
+      document.getElementById('resultBox').innerHTML = `<div class="ltr"><strong>Slope</strong> = ${rhoG.toFixed(1)} N/m³ | <span class="formula-badge">ρg = ${rhoG.toFixed(1)} N/m³</span> (الحقيقي: ${this.state.rhoGTrue})</div>`;
     }
   };
 
   // =========================================================
-  // 3. SIMPLE PENDULUM (With Zoom + Ruler Position Awareness!)
+  // 3. SIMPLE PENDULUM
   // =========================================================
   const expPendulum = {
     title: "3. Simple Pendulum",
-    subAr: "البندول البسيط — انتبه للـ 10 cm فوق! (لو مطلوب L=30 تظبط الكورة عند 40 على المسطرة)",
+    subAr: "البندول البسيط — انتبه للـ 10 cm فوق! (مطلوب L=30 → تظبط الكورة عند 40 على المسطرة)",
     apparatus: ["Stand", "String", "Pendulum Bob", "Wooden Ruler", "Stopwatch"],
     steps: [
-      "نقطة التعليق عند <b>10 cm</b>. يعني لو الجدول طالب <b>L = 30 cm</b> تنزل الكورة لعلامة <b>40 cm</b> على المسطرة!",
-      "اسحب الكورة بإزاحة <b>صغيرة</b> (أقل من 10°) — لو زاوية كبيرة النتائج بتبوظ.",
-      "شغل ساعة الإيقاف <b>FLOTT</b> وعد <b>10 اهتزازات كاملة</b> وأوقف الساعة وسجل <b>T₁₀</b>.",
-      "كرر للأطوال <b>30, 40, 50, 60, 70, 80 cm</b> واحسب <b>T = T₁₀/10</b> و <b>T²</b>.",
-      "ارسم <b>T² (sec²)</b> على الـ Y و <b>L (m)×10⁻²</b> على الـ X واحسب <span class='formula-badge'>g = 4π² / slope</span>."
+      "التعليق عند <b>10 cm</b>. يعني لو الجدول طالب <b>L = 30 cm</b> تظبط الكورة عند <b>40 cm</b>.",
+      "اسحب الكورة بإزاحة <b>صغيرة</b> (أقل من 10°).",
+      "شغل ساعة الإيقاف وعد <b>10 اهتزازات كاملة</b> وسجل <b>T₁₀</b>.",
+      "احسب <b>T = T₁₀/10</b> و <b>T²</b>، وارسم <b>T² (sec²)</b> على Y و <b>L (m)×10⁻²</b> على X.",
+      "احسب <span class='formula-badge'>g = 4π² / slope</span>."
     ],
-    state: {
-      gTrue: 9.81,
-      bobMarkCm: 40, // actual mark on ruler (pivot is at 10 cm -> L = bobMarkCm - 10)
-      angle: 0, angVel: 0, ampAngle: 0,
-      swRunning: false, swElapsed: 0, oscCount: 0,
-      rows: [30, 40, 50, 60, 70, 80].map(l => ({ l, t10: '', t: '', t2: '' }))
-    },
+    state: { gTrue: 9.81, bobMarkCm: 40, angle: 0, angVel: 0, ampAngle: 0, swRunning: false, swElapsed: 0, oscCount: 0, rows: [30, 40, 50, 60, 70, 80].map(l => ({ l, t10: '', t: '', t2: '' })) },
     quizMeta: {
-      xVar: 'L', xUnit: 'm', xPow: '-2',
-      yVar: 'T²', yUnit: 'sec²',
-      slopeUnit: 'sec²/m', finalName: 'g', finalUnit: 'm/sec²',
-      hintLaw: 'Slope = (y₂ - y₁) / [(x₂ - x₁) × 10⁻²]  |  g = 4π² / Slope (m/sec²)',
+      tableHeaderChecks: [
+        { id: 'qTH1', acc: ['m'], label: 'L unit (m)' },
+        { id: 'qTH1p', acc: ['-2'], label: 'L factor (10^-2)' },
+        { id: 'qTH2', acc: ['sec', 's'], label: 'T₁₀ unit (sec)' },
+        { id: 'qTH3', acc: ['sec', 's'], label: 'T unit (sec)' },
+        { id: 'qTH4', acc: ['sec²', 's²', 'sec^2', 's^2'], label: 'T² unit (sec²)' }
+      ],
+      xVars: ['L'], xUnits: ['m'], xPow: '-2',
+      yVars: ['T²', 'T^2'], yUnits: ['sec²', 's²', 'sec^2', 's^2'], yPow: '0',
+      slopeUnits: ['sec²/m', 's²/m', 'sec^2/m', 's^2/m'], finalName: 'g', finalUnits: ['m/sec²', 'm/s²', 'm/sec^2', 'm/s^2'],
+      hintLaw: 'Slope = (y₂ - y₁) / [(x₂ - x₁) × 10⁻²] (sec²/m)  |  g = 4π² / Slope (m/sec²)',
       graphCfg: { xLabel: ' ', yLabel: ' ', xMin: 0, xMax: 90, xStep: 10, yMin: 0, yMax: 4.0, yStep: 0.5 }
     },
     init() {
       document.getElementById('givenParamsBox').style.display = 'none';
       document.getElementById('graphWrap').style.display = 'block';
-      this.renderControls();
-      this.renderTable();
-      drawLabGraph({
-        xLabel: quizMode ? '' : 'L (m) × 10⁻²', yLabel: quizMode ? '' : 'T² (sec)²',
-        xMin: 0, xMax: 90, xStep: 10, yMin: 0, yMax: 4.0, yStep: 0.5, points: []
-      });
+      this.renderControls(); this.renderTable();
+      drawLabGraph({ xLabel: quizMode ? '' : 'L (m) × 10⁻²', yLabel: quizMode ? '' : 'T² (sec)²', xMin: 0, xMax: 90, xStep: 10, yMin: 0, yMax: 4.0, yStep: 0.5, points: [] });
     },
     randomize() {
       this.state.gTrue = +(8.4 + Math.random() * 3.2).toFixed(2);
-      const starts = [25, 30, 35];
-      const s0 = starts[Math.floor(Math.random() * starts.length)];
+      const s0 = [25, 30, 35][Math.floor(Math.random() * 3)];
       this.state.rows = [0, 10, 20, 30, 40, 50].map(d => ({ l: s0 + d, t10: '', t: '', t2: '' }));
     },
     reset() {
       this.state.bobMarkCm = 40; this.state.angle = 0; this.state.angVel = 0; this.state.ampAngle = 0;
       this.state.swRunning = false; this.state.swElapsed = 0; this.state.oscCount = 0;
-      if (!quizMode) {
-        this.state.gTrue = 9.81;
-        this.state.rows = [30, 40, 50, 60, 70, 80].map(l => ({ l, t10: '', t: '', t2: '' }));
-      } else {
-        this.state.rows.forEach(r => { r.t10 = ''; r.t = ''; r.t2 = ''; });
-      }
+      if (!quizMode) { this.state.gTrue = 9.81; this.state.rows = [30, 40, 50, 60, 70, 80].map(l => ({ l, t10: '', t: '', t2: '' })); }
+      else this.state.rows.forEach(r => { r.t10 = ''; r.t = ''; r.t2 = ''; });
       this.init();
     },
     getLCm() { return Math.max(5, this.state.bobMarkCm - 10); },
-    getPeriodSec() {
-      const L = this.getLCm() / 100, th = this.state.ampAngle;
-      return 2 * Math.PI * Math.sqrt(L / this.state.gTrue) * (1 + (th * th) / 16);
-    },
+    getPeriodSec() { const L = this.getLCm() / 100, th = this.state.ampAngle; return 2 * Math.PI * Math.sqrt(L / this.state.gTrue) * (1 + (th * th) / 16); },
     renderControls() {
-      const box = document.getElementById('controlsBox');
-      const s = this.state;
+      const box = document.getElementById('controlsBox'), s = this.state;
       box.innerHTML = `
         <div class="ctrl-row">
           <div class="ctrl-group">
@@ -1414,12 +1351,11 @@
         </div>
         <div class="ctrl-row">
           <button class="btn primary" id="pnReleaseSmall">👋 إزاحة صغيرة (6°)</button>
-          <button class="btn warn" id="pnReleaseLarge">⚠️ إزاحة كبيرة (28° - خطأ!)</button>
+          <button class="btn warn" id="pnReleaseLarge">⚠️ إزاحة كبيرة (28°)</button>
           <button class="btn" id="pnStopBob">✋ وقف الكورة</button>
           <button class="btn success" id="pnSwStart">${s.swRunning ? '⏸ إيقاف الساعة' : '▶ تشغيل الساعة'}</button>
           <button class="btn danger" id="pnSwReset">↺ Reset الساعة</button>
-        </div>
-      `;
+        </div>`;
       document.getElementById('pnLSlider').oninput = e => {
         s.bobMarkCm = +e.target.value;
         if (!quizMode) document.getElementById('pnLLabel').textContent = `Ruler: ${s.bobMarkCm} cm → L = ${this.getLCm()} cm`;
@@ -1427,34 +1363,25 @@
       document.getElementById('pnReleaseSmall').onclick = () => { s.ampAngle = 6 * Math.PI / 180; s.angle = s.ampAngle; s.angVel = 0; };
       document.getElementById('pnReleaseLarge').onclick = () => { s.ampAngle = 28 * Math.PI / 180; s.angle = s.ampAngle; s.angVel = 0; };
       document.getElementById('pnStopBob').onclick = () => { s.angle = 0; s.angVel = 0; s.ampAngle = 0; };
-      document.getElementById('pnSwStart').onclick = () => {
-        s.swRunning = !s.swRunning; if (s.swRunning) s.oscCount = 0; this.renderControls();
-      };
-      document.getElementById('pnSwReset').onclick = () => {
-        s.swRunning = false; s.swElapsed = 0; s.oscCount = 0; this.renderControls();
-      };
+      document.getElementById('pnSwStart').onclick = () => { s.swRunning = !s.swRunning; if (s.swRunning) s.oscCount = 0; this.renderControls(); };
+      document.getElementById('pnSwReset').onclick = () => { s.swRunning = false; s.swElapsed = 0; s.oscCount = 0; this.renderControls(); };
     },
     update(dt) {
       const s = this.state;
       if (s.swRunning) s.swElapsed += dt;
       if (s.ampAngle > 0.001) {
-        const omega = (2 * Math.PI) / this.getPeriodSec();
-        const prev = s.angle;
-        s.angVel += -omega * omega * s.angle * dt;
-        s.angle += s.angVel * dt;
+        const omega = (2 * Math.PI) / this.getPeriodSec(), prev = s.angle;
+        s.angVel += -omega * omega * s.angle * dt; s.angle += s.angVel * dt;
         if (s.swRunning && prev < 0 && s.angle >= 0 && s.angVel > 0) s.oscCount++;
       }
     },
     draw(ctx, W, H) {
       ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = '#d6b384'; ctx.fillRect(0, H - 36, W, 36);
-
       ctx.fillStyle = '#1e293b'; ctx.fillRect(110, H - 52, 180, 18);
       ctx.fillStyle = '#94a3b8'; ctx.fillRect(145, 18, 10, H - 70);
 
-      // Ruler labeled every 10 cm cleanly (zero overlap!)
-      const rStart = 5, rEnd = 96;
-      const rulerX = 165, rulerY = 24, rulerW = 60, rulerH = H - 80;
+      const rStart = 5, rEnd = 96, rulerX = 165, rulerY = 24, rulerW = 60, rulerH = H - 80;
       drawWoodenRuler(ctx, rulerX, rulerY, rulerW, rulerH, rStart, rEnd, 10, 'right', 10);
       const cmToPx = cm => rulerY + ((cm - rStart) / (rEnd - rStart)) * rulerH;
 
@@ -1462,70 +1389,47 @@
       ctx.fillStyle = '#111827'; ctx.fillRect(138, pivotY - 5, 184, 10);
 
       const lenPx = cmToPx(this.state.bobMarkCm) - pivotY;
-      const bobX = pivotX + Math.sin(this.state.angle) * lenPx;
-      const bobY = pivotY + Math.cos(this.state.angle) * lenPx;
-
+      const bobX = pivotX + Math.sin(this.state.angle) * lenPx, bobY = pivotY + Math.cos(this.state.angle) * lenPx;
       ctx.strokeStyle = 'rgba(100,116,139,0.4)'; ctx.setLineDash([4, 4]);
-      ctx.beginPath(); ctx.moveTo(pivotX, pivotY); ctx.lineTo(pivotX, pivotY + lenPx + 18); ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(pivotX, pivotY + 4); ctx.lineTo(bobX, bobY); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pivotX, pivotY); ctx.lineTo(pivotX, pivotY + lenPx + 18); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(pivotX, pivotY + 4); ctx.lineTo(bobX, bobY); ctx.stroke();
 
       ctx.fillStyle = '#64748b'; ctx.beginPath(); ctx.arc(bobX, bobY - 14, 3.5, 0, Math.PI * 2); ctx.fill();
       const grad = ctx.createRadialGradient(bobX - 5, bobY - 5, 2, bobX, bobY, 14);
       grad.addColorStop(0, '#ffffff'); grad.addColorStop(1, '#cbd5e1');
       ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(bobX, bobY, 14, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.2; ctx.stroke();
-
       ctx.strokeStyle = '#ef4444'; ctx.setLineDash([3, 3]);
-      ctx.beginPath(); ctx.moveTo(rulerX + rulerW, pivotY + lenPx); ctx.lineTo(pivotX, pivotY + lenPx); ctx.stroke();
-      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(rulerX + rulerW, pivotY + lenPx); ctx.lineTo(pivotX, pivotY + lenPx); ctx.stroke(); ctx.setLineDash([]);
 
-      // ZOOM Window for Bob Center vs Ruler!
       const zx = 435, zy = 35, zw = 350, zh = 185;
       ctx.fillStyle = '#ffffff'; ctx.fillRect(zx, zy, zw, zh);
       ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 3; ctx.strokeRect(zx, zy, zw, zh);
-      ctx.save();
-      ctx.beginPath(); ctx.rect(zx + 2, zy + 2, zw - 4, zh - 4); ctx.clip();
-      const cCm = this.state.bobMarkCm, zPx = 36, zStart = cCm - 2.6, zEnd = cCm + 2.6;
-      const rzx = zx + 35, rzw = 90;
-      const rzy = zy + zh / 2 - (cCm - zStart) * zPx;
-      drawWoodenRuler(ctx, rzx, rzy, rzw, (zEnd - zStart) * zPx, zStart, zEnd, 10, 'right', 1);
-      // Zoomed horizontal line + Bob circle
+      ctx.save(); ctx.beginPath(); ctx.rect(zx + 2, zy + 2, zw - 4, zh - 4); ctx.clip();
+      const cCm = this.state.bobMarkCm, zPx = 36, zStart = cCm - 2.6, zEnd = cCm + 2.6, rzx = zx + 35, rzw = 90;
+      drawWoodenRuler(ctx, rzx, zy + zh / 2 - (cCm - zStart) * zPx, rzw, (zEnd - zStart) * zPx, zStart, zEnd, 10, 'right', 1);
       const zMidY = zy + zh / 2;
       ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
-      ctx.beginPath(); ctx.moveTo(rzx + rzw, zMidY); ctx.lineTo(zx + 260, zMidY); ctx.stroke();
-      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(rzx + rzw, zMidY); ctx.lineTo(zx + 260, zMidY); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.arc(zx + 260, zMidY, 26, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5; ctx.stroke();
-      ctx.restore();
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
       ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
       ctx.fillText('🔍 Zoom: Bob Center vs Ruler (Pivot at 10 cm)', zx + 6, zy - 10);
 
-      // Stopwatch & Info below zoom
       drawStopwatch(ctx, 515, 315, this.state.swElapsed, this.state.swRunning);
-
-      ctx.fillStyle = '#0f172a'; ctx.fillRect(590, 240, 200, 155);
-      ctx.textAlign = 'left';
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(590, 240, 200, 155); ctx.textAlign = 'left';
       if (quizMode) {
-        ctx.fillStyle = '#facc15'; ctx.font = 'bold 13px sans-serif';
-        ctx.fillText('Quiz Mode:', 604, 268);
+        ctx.fillStyle = '#facc15'; ctx.font = 'bold 13px sans-serif'; ctx.fillText('Quiz Mode:', 604, 268);
         ctx.fillStyle = '#e2e8f0'; ctx.font = '12px sans-serif';
         ctx.fillText('L = RulerMark - 10 cm', 604, 294);
-        ctx.fillText('Count 10 oscillations', 604, 318);
-        ctx.fillText('yourself with FLOTT!', 604, 340);
+        ctx.fillText('Time 10 oscillations', 604, 318);
       } else {
-        ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 13px sans-serif';
-        ctx.fillText(`Ruler = ${this.state.bobMarkCm} cm`, 604, 266);
-        ctx.fillStyle = '#4ade80';
-        ctx.fillText(`True L = ${this.getLCm()} cm`, 604, 292);
-        ctx.fillStyle = '#facc15';
-        ctx.fillText(`Oscillations: ${this.state.oscCount} / 10`, 604, 322);
+        ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 13px sans-serif'; ctx.fillText(`Ruler = ${this.state.bobMarkCm} cm`, 604, 266);
+        ctx.fillStyle = '#4ade80'; ctx.fillText(`True L = ${this.getLCm()} cm`, 604, 292);
+        ctx.fillStyle = '#facc15'; ctx.fillText(`Oscillations: ${this.state.oscCount} / 10`, 604, 322);
       }
       const deg = (this.state.ampAngle * 180 / Math.PI);
-      ctx.fillStyle = deg > 12 ? '#ef4444' : '#94a3b8';
-      ctx.font = 'bold 11px sans-serif';
+      ctx.fillStyle = deg > 12 ? '#ef4444' : '#94a3b8'; ctx.font = 'bold 11px sans-serif';
       ctx.fillText(deg > 12 ? `⚠ Angle ${deg.toFixed(0)}° Too Big!` : `Angle θ = ${deg.toFixed(1)}°`, 604, 372);
     },
     renderTable() {
@@ -1540,55 +1444,33 @@
         <td><input type="number" step="0.01" data-col="t10" data-row="${i}" value="${r.t10}" placeholder="sec"></td>
         <td><input type="number" step="0.001" data-col="t" data-row="${i}" value="${r.t}" placeholder="T10/10"></td>
         <td><input type="number" step="0.001" data-col="t2" data-row="${i}" value="${r.t2}" placeholder="T²"></td></tr>`).join('');
-      document.getElementById('tableWrap').innerHTML = `
-        <table class="lab-table"><thead><tr>${headHTML}</tr></thead><tbody>${rowsHTML}</tbody></table>`;
+      document.getElementById('tableWrap').innerHTML = `<table class="lab-table"><thead><tr>${headHTML}</tr></thead><tbody>${rowsHTML}</tbody></table>`;
       document.querySelectorAll('#tableWrap input[data-row]').forEach(inp => {
         inp.oninput = e => { this.state.rows[+e.target.dataset.row][e.target.dataset.col] = e.target.value; };
       });
     },
-    getStudentPoints() {
-      return this.state.rows.filter(r => r.t2 !== '' && !isNaN(+r.t2)).map(r => ({ x: r.l, y: +r.t2 }));
-    },
+    getStudentPoints() { return this.state.rows.filter(r => r.t2 !== '' && !isNaN(+r.t2)).map(r => ({ x: r.l, y: +r.t2 })); },
     recordReading() {
-      const L = this.getLCm();
-      const row = this.state.rows.find(r => r.l === L);
-      if (!row) { alert(`اضبط طول الخيط L ليكون مطابقاً للجدول (المسطرة = L + 10). حالياً L = ${L} cm`); return; }
+      const L = this.getLCm(), row = this.state.rows.find(r => r.l === L);
+      if (!row) { alert(`اضبط L ليكون مطابقاً للجدول (المسطرة = L + 10). حالياً L = ${L} cm`); return; }
       if (this.state.swElapsed <= 0.5) { alert('شغل ساعة الإيقاف لقياس 10 اهتزازات أولاً!'); return; }
-      row.t10 = +this.state.swElapsed.toFixed(2);
-      this.renderTable();
+      row.t10 = +this.state.swElapsed.toFixed(2); this.renderTable();
     },
     calcCols() {
-      this.state.rows.forEach(r => {
-        if (r.t10 !== '' && !isNaN(+r.t10)) {
-          const t = +r.t10 / 10; r.t = +t.toFixed(3); r.t2 = +(t * t).toFixed(3);
-        }
-      });
+      this.state.rows.forEach(r => { if (r.t10 !== '' && !isNaN(+r.t10)) { const t = +r.t10 / 10; r.t = +t.toFixed(3); r.t2 = +(t * t).toFixed(3); } });
       this.renderTable();
     },
     getModelSolution() {
-      const g = this.state.gTrue;
-      const slopeM = (4 * Math.PI * Math.PI) / g;
-      return {
-        pts: this.state.rows.map(r => ({ x: r.l, y: +((slopeM * r.l) / 100).toFixed(3) })),
-        slope: slopeM, finalVal: g, line: { m: slopeM / 100, b: 0 }
-      };
+      const g = this.state.gTrue, slopeM = (4 * Math.PI * Math.PI) / g;
+      return { pts: this.state.rows.map(r => ({ x: r.l, y: +((slopeM * r.l) / 100).toFixed(3) })), slope: slopeM, finalVal: g, line: { m: slopeM / 100, b: 0 } };
     },
     plot() {
       this.calcCols();
       const pts = this.getStudentPoints();
       if (pts.length < 2) { alert('سجّل قراءتين على الأقل!'); return; }
-      const slopeCm = fitOrigin(pts);
-      const slopeM = slopeCm * 100;
-      const xRef = 60, yRef = +(slopeCm * xRef).toFixed(2);
-      const gCalc = (4 * Math.PI * Math.PI) / slopeM;
-      drawLabGraph({
-        xLabel: 'L (m) × 10⁻²', yLabel: 'T² (sec)²',
-        xMin: 0, xMax: 90, xStep: 10, yMin: 0, yMax: 4.0, yStep: 0.5,
-        points: pts, line: { m: slopeCm, b: 0 }, slopeMark: { x1: 0, y1: 0, x2: xRef, y2: yRef }
-      });
-      document.getElementById('resultBox').innerHTML = `
-        <div class="ltr"><strong>Slope</strong> = (${yRef} - 0) / [(${xRef} - 0) × 10⁻²] = <strong>${slopeM.toFixed(2)} sec²/m</strong></div>
-        <div class="ltr"><span class="formula-badge">g = 4π² / slope = ${gCalc.toFixed(2)} m/sec²</span> (الحقيقي: ${this.state.gTrue.toFixed(2)} m/sec²)</div>`;
+      const slopeCm = fitOrigin(pts), slopeM = slopeCm * 100, xRef = 60, yRef = +(slopeCm * xRef).toFixed(2), gCalc = (4 * Math.PI * Math.PI) / slopeM;
+      drawLabGraph({ xLabel: 'L (m) × 10⁻²', yLabel: 'T² (sec)²', xMin: 0, xMax: 90, xStep: 10, yMin: 0, yMax: 4.0, yStep: 0.5, points: pts, line: { m: slopeCm, b: 0 }, slopeMark: { x1: 0, y1: 0, x2: xRef, y2: yRef } });
+      document.getElementById('resultBox').innerHTML = `<div class="ltr"><strong>Slope</strong> = ${slopeM.toFixed(2)} sec²/m | <span class="formula-badge">g = ${gCalc.toFixed(2)} m/sec²</span> (الحقيقي: ${this.state.gTrue.toFixed(2)})</div>`;
     }
   };
 
@@ -1601,52 +1483,45 @@
     apparatus: ["Cylinder + Glycerin", "Metal Balls", "Wooden Ruler", "Stopwatch"],
     steps: [
       "قِس المسافة بين العلامتين بالمسطرة (<b>x = 15 cm = 0.15 m</b>).",
-      "أسقط كرة معدنية في الجلسرين وابدأ الساعة عند العلامة 1 وأوقفها عند العلامة 2.",
-      "كرر التجربة <b>4 مرات</b> وسجل t ثم احسب <b>v = x / t</b> و <b>v̄</b>.",
-      "اعمل التحويلات الثلاثة: cm→m (×10⁻²)، mm→m (×10⁻³)، gm/cm³→kg/m³ (×10³).",
-      "احسب معامل اللزوجة: <span class='formula-badge'>η = 2r²(ρs - ρl)g / 9v̄</span>."
+      "أسقط كرة، ابدأ الساعة عند Mark 1 وأوقفها عند Mark 2 (كرر 4 مرات).",
+      "احسب <b>v = x / t</b> و <b>v̄</b>، واعمل التحويلات الثلاثة (cm→m, mm→m, gm/cm³→kg/m³).",
+      "احسب <span class='formula-badge'>η = 2r²(ρs - ρl)g / 9v̄</span>."
     ],
     state: {
       etaTrue: 0.97, xCm: 15, rMm: 1.25, rhoS: 7.8, rhoL: 1.62, g: 9.8,
-      ballActive: false, ballYCm: 0, mark1Cm: 8, mark2Cm: 23,
-      swRunning: false, swElapsed: 0, showRuler: true,
+      ballActive: false, ballYCm: 0, mark1Cm: 8, mark2Cm: 23, swRunning: false, swElapsed: 0, showRuler: true,
       rows: [0, 1, 2, 3].map(() => ({ t: '', v: '' }))
     },
     quizMeta: {
       noGraph: true,
-      finalName: 'η', finalUnit: 'N·sec/m²',
-      hintLaw: 'x(m)=x×10⁻², r(m)=r×10⁻³, ρ(kg/m³)=ρ×10³  |  v̄ = Σv / 4  |  η = 2r²(ρs - ρl)g / 9v̄'
+      tableHeaderChecks: [
+        { id: 'qTH1', acc: ['sec', 's'], label: 't unit (sec)' },
+        { id: 'qTH2', acc: ['m/sec', 'm/s'], label: 'v unit (m/sec)' }
+      ],
+      finalName: 'η', finalUnits: ['N·sec/m²', 'N·s/m²', 'N.sec/m^2', 'N.s/m^2', 'Nsec/m^2', 'Ns/m^2', 'Pa·s', 'Pas'],
+      hintLaw: 'x(m)=x×10⁻², r(m)=r×10⁻³, ρ(kg/m³)=ρ×10³  |  v̄ = Σv / 4  |  η = 2r²(ρs - ρl)g / 9v̄ (N·sec/m²)'
     },
     init() {
       const gb = document.getElementById('givenParamsBox');
-      gb.style.display = 'block';
-      gb.className = 'info-box ltr';
+      gb.style.display = 'block'; gb.className = 'info-box ltr';
       gb.innerHTML = `<strong>Givens:</strong> x = ${this.state.xCm} cm | r = ${this.state.rMm} mm | ρl = ${this.state.rhoL} gm/cm³ | ρs = ${this.state.rhoS} gm/cm³ | g = ${this.state.g} m/s²`;
       document.getElementById('graphWrap').style.display = 'none';
-      this.renderControls();
-      this.renderTable();
+      this.renderControls(); this.renderTable();
     },
     randomize() {
       this.state.etaTrue = +(0.65 + Math.random() * 0.75).toFixed(2);
-      this.state.ballActive = false; this.state.ballYCm = 0;
-      this.state.swRunning = false; this.state.swElapsed = 0;
+      this.state.ballActive = false; this.state.ballYCm = 0; this.state.swRunning = false; this.state.swElapsed = 0;
       this.state.rows.forEach(r => { r.t = ''; r.v = ''; });
     },
     reset() {
-      this.state.ballActive = false; this.state.ballYCm = 0;
-      this.state.swRunning = false; this.state.swElapsed = 0;
+      this.state.ballActive = false; this.state.ballYCm = 0; this.state.swRunning = false; this.state.swElapsed = 0;
       if (!quizMode) this.state.etaTrue = 0.97;
       this.state.rows.forEach(r => { r.t = ''; r.v = ''; });
       this.init();
     },
-    getTerminalVelCmPerSec() {
-      const s = this.state;
-      const r = s.rMm * 1e-3, rhoS = s.rhoS * 1000, rhoL = s.rhoL * 1000;
-      return ((2 * r * r * (rhoS - rhoL) * s.g) / (9 * s.etaTrue)) * 100;
-    },
+    getTerminalVelCmPerSec() { const s = this.state; return ((2 * (s.rMm * 1e-3) ** 2 * ((s.rhoS - s.rhoL) * 1000) * s.g) / (9 * s.etaTrue)) * 100; },
     renderControls() {
-      const box = document.getElementById('controlsBox');
-      const s = this.state;
+      const box = document.getElementById('controlsBox'), s = this.state;
       box.innerHTML = `
         <div class="ctrl-row">
           <button class="btn primary" id="vsDrop">🔵 إسقاط كرة جديدة</button>
@@ -1662,44 +1537,29 @@
     update(dt) {
       const s = this.state;
       if (s.swRunning) s.swElapsed += dt;
-      if (s.ballActive) {
-        s.ballYCm += this.getTerminalVelCmPerSec() * dt;
-        if (s.ballYCm >= 30) { s.ballYCm = 30; s.ballActive = false; }
-      }
+      if (s.ballActive) { s.ballYCm += this.getTerminalVelCmPerSec() * dt; if (s.ballYCm >= 30) { s.ballYCm = 30; s.ballActive = false; } }
     },
     draw(ctx, W, H) {
       ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = '#cbd5e1'; ctx.fillRect(0, H - 40, W, 40);
-
-      const cylX = 240, cylY = 30, cylW = 90, cylH = H - 85;
-      const cmToPx = cm => cylY + (cm / 31) * cylH;
-
+      const cylX = 240, cylY = 30, cylW = 90, cylH = H - 85, cmToPx = cm => cylY + (cm / 31) * cylH;
       ctx.fillStyle = '#f8fafc'; ctx.fillRect(cylX - 24, cylY + cylH, cylW + 48, 16);
       ctx.strokeStyle = '#94a3b8'; ctx.strokeRect(cylX - 24, cylY + cylH, cylW + 48, 16);
-
       const liqGrad = ctx.createLinearGradient(cylX, 0, cylX + cylW, 0);
-      liqGrad.addColorStop(0, 'rgba(186,230,253,0.55)');
-      liqGrad.addColorStop(0.5, 'rgba(224,242,254,0.75)');
-      liqGrad.addColorStop(1, 'rgba(125,211,252,0.55)');
+      liqGrad.addColorStop(0, 'rgba(186,230,253,0.55)'); liqGrad.addColorStop(0.5, 'rgba(224,242,254,0.75)'); liqGrad.addColorStop(1, 'rgba(125,211,252,0.55)');
       ctx.fillStyle = liqGrad; ctx.fillRect(cylX, cylY + 12, cylW, cylH - 12);
       ctx.strokeStyle = '#475569'; ctx.lineWidth = 2.5; ctx.strokeRect(cylX, cylY, cylW, cylH);
-
       const m1Y = cmToPx(this.state.mark1Cm), m2Y = cmToPx(this.state.mark2Cm);
       ctx.strokeStyle = '#111827'; ctx.lineWidth = 3.5;
-      ctx.beginPath(); ctx.moveTo(cylX - 6, m1Y); ctx.lineTo(cylX + cylW + 6, m1Y);
-      ctx.moveTo(cylX - 6, m2Y); ctx.lineTo(cylX + cylW + 6, m2Y); ctx.stroke();
-
+      ctx.beginPath(); ctx.moveTo(cylX - 6, m1Y); ctx.lineTo(cylX + cylW + 6, m1Y); ctx.moveTo(cylX - 6, m2Y); ctx.lineTo(cylX + cylW + 6, m2Y); ctx.stroke();
       ctx.fillStyle = '#111827'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'right';
-      ctx.fillText('Mark 1 (Start)', cylX - 12, m1Y + 4);
-      ctx.fillText('Mark 2 (Stop)', cylX - 12, m2Y + 4);
-
+      ctx.fillText('Mark 1 (Start)', cylX - 12, m1Y + 4); ctx.fillText('Mark 2 (Stop)', cylX - 12, m2Y + 4);
       const ballY = cmToPx(this.state.ballYCm);
       if (this.state.ballActive || this.state.ballYCm > 0) {
         const bGrad = ctx.createRadialGradient(cylX + cylW / 2 - 2, ballY - 2, 1, cylX + cylW / 2, ballY, 7);
         bGrad.addColorStop(0, '#ffffff'); bGrad.addColorStop(1, '#334155');
         ctx.fillStyle = bGrad; ctx.beginPath(); ctx.arc(cylX + cylW / 2, ballY, 6.5, 0, Math.PI * 2); ctx.fill();
       }
-
       if (this.state.showRuler) {
         const rx = 365, ry = m1Y, rh = m2Y - m1Y;
         ctx.fillStyle = '#cbd5e1'; ctx.fillRect(rx, ry - 18, 38, rh + 36);
@@ -1711,15 +1571,13 @@
           if (cm % 5 === 0) { ctx.textAlign = 'left'; ctx.fillText(String(cm), rx + 14, ty + 3); }
         }
       }
-
       drawStopwatch(ctx, 620, 150, this.state.swElapsed, this.state.swRunning);
       ctx.fillStyle = '#0f172a'; ctx.fillRect(485, 240, 290, 115);
-      ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left';
-      ctx.fillText('Stopwatch Instructions:', 502, 266);
+      ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left'; ctx.fillText('Stopwatch Instructions:', 502, 266);
       ctx.fillStyle = '#e2e8f0'; ctx.font = '12px sans-serif';
       ctx.fillText('1. Drop ball & Start at Mark 1', 502, 292);
       ctx.fillText('2. Stop at Mark 2 & enter t in table', 502, 316);
-      ctx.fillText('3. Repeat for 4 trials, then compute η', 502, 340);
+      ctx.fillText('3. Repeat 4 trials, convert & compute η', 502, 340);
     },
     renderTable() {
       const headHTML = quizMode
@@ -1732,13 +1590,12 @@
         <td><input type="number" step="0.0001" data-col="v" data-row="${i}" value="${r.v}" placeholder="x/t"></td></tr>`).join('');
       const convHTML = quizMode ? `
         <div class="quiz-box ltr" style="margin-top:8px;">
-          <div style="font-weight:700; color:var(--warn);">Unit Conversions (التحويلات — اكتب القيمة بعد التحويل):</div>
-          <div class="quiz-row">x = <input class="q-inp" id="qVsX" placeholder="m"> m | r = <input class="q-inp" id="qVsR" placeholder="m"> m</div>
+          <div style="font-weight:700; color:var(--warn);">Unit Conversions (اكتب القيمة بعد التحويل):</div>
+          <div class="quiz-row">x = <input class="q-inp" id="qVsX" placeholder="m"> m | r = <input class="q-inp" id="qVsR" placeholder="e.g. 1.25e-3"> m</div>
           <div class="quiz-row">ρs = <input class="q-inp" id="qVsRhoS" placeholder="kg/m³"> kg/m³ | ρl = <input class="q-inp" id="qVsRhoL" placeholder="kg/m³"> kg/m³</div>
           <div class="quiz-row">v̄ = <input class="q-inp" id="qVsVavg" placeholder="m/sec"> m/sec</div>
         </div>` : '';
-      document.getElementById('tableWrap').innerHTML = `
-        <table class="lab-table"><thead><tr>${headHTML}</tr></thead><tbody>${rowsHTML}</tbody></table>${convHTML}`;
+      document.getElementById('tableWrap').innerHTML = `<table class="lab-table"><thead><tr>${headHTML}</tr></thead><tbody>${rowsHTML}</tbody></table>${convHTML}`;
       document.querySelectorAll('#tableWrap input[data-row]').forEach(inp => {
         inp.oninput = e => { this.state.rows[+e.target.dataset.row][e.target.dataset.col] = e.target.value; };
       });
@@ -1746,25 +1603,21 @@
     recordReading() {
       if (this.state.swElapsed <= 0.2) { alert('قِس الزمن بساعة الإيقاف أولاً!'); return; }
       const idx = Math.max(0, this.state.rows.findIndex(r => r.t === ''));
-      this.state.rows[idx].t = +this.state.swElapsed.toFixed(2);
-      this.renderTable();
+      this.state.rows[idx].t = +this.state.swElapsed.toFixed(2); this.renderTable();
     },
     calcCols() {
       const xM = this.state.xCm * 1e-2;
       this.state.rows.forEach(r => { if (r.t !== '' && !isNaN(+r.t) && +r.t > 0) r.v = +(xM / (+r.t)).toFixed(4); });
       this.renderTable();
     },
-    getModelSolution() { return { finalVal: this.state.etaTrue }; },
+    getModelSolution() { return { finalVal: this.state.etaTrue, trueTime: this.state.xCm / this.getTerminalVelCmPerSec() }; },
     plot() {
       this.calcCols();
       const validV = this.state.rows.filter(r => r.v !== '' && !isNaN(+r.v)).map(r => +r.v);
       if (validV.length === 0) { alert('سجّل محاولة واحدة على الأقل!'); return; }
-      const vAvg = validV.reduce((a, b) => a + b, 0) / validV.length;
-      const s = this.state;
-      const rM = s.rMm * 1e-3, rhoSKg = s.rhoS * 1000, rhoLKg = s.rhoL * 1000;
-      const etaCalc = (2 * rM * rM * (rhoSKg - rhoLKg) * s.g) / (9 * vAvg);
+      const vAvg = validV.reduce((a, b) => a + b, 0) / validV.length, s = this.state;
+      const etaCalc = (2 * (s.rMm * 1e-3) ** 2 * ((s.rhoS - s.rhoL) * 1000) * s.g) / (9 * vAvg);
       document.getElementById('resultBox').innerHTML = `
-        <div class="ltr"><strong>Conversions:</strong> x = 0.15 m | r = ${rM} m | ρs = ${rhoSKg} kg/m³ | ρl = ${rhoLKg} kg/m³</div>
         <div class="ltr"><strong>v̄</strong> = ${vAvg.toFixed(4)} m/sec | <span class="formula-badge">η = ${etaCalc.toFixed(3)} N·sec/m²</span> (الحقيقي: ${s.etaTrue.toFixed(3)})</div>`;
     }
   };
@@ -1777,39 +1630,30 @@
     subAr: "الموجات الموقوفة — ضبط تردد الـ Function Generator لتكوين قطاعات n = 1, 2, 3, 4",
     apparatus: ["Function Generator", "Vibrator / Motor", "String", "Pulley + Weight", "Stand"],
     steps: [
-      "اضغط زر <b>Output</b> على الـ Function Generator لينور بالأخضر.",
-      "غيّر التردد بالـ Keypad أو الأسهم لحد ما تشوف <b>قطاع واحد واضح (n = 1)</b> بأكبر سعة.",
-      "زود التردد للحصول على <b>n = 2</b>، ثم <b>n = 3</b>، ثم <b>n = 4</b> وسجل <b>f (Hz)</b>.",
-      "ارسم <b>f (Hz)</b> على الـ Y و <b>n</b> على الـ X واحسب <span class='formula-badge'>μ = T / (4 L² · slope²)</span>."
+      "اضغط زر <b>Output</b> لينور أخضر.",
+      "غيّر التردد للحصول على <b>n = 1, 2, 3, 4</b> قطاعات واضحة وسجل <b>f (Hz)</b>.",
+      "ارسم <b>f (Hz)</b> على Y و <b>n</b> على X واحسب <span class='formula-badge'>μ = T / (4 L² · slope²)</span>."
     ],
-    state: {
-      LCm: 100, T: 0.25, muTrue: 1.13e-4, freq: 20, outputOn: false, keypadBuf: '', phase: 0,
-      rows: [1, 2, 3, 4].map(n => ({ n, f: '' }))
-    },
+    state: { LCm: 100, T: 0.25, muTrue: 1.13e-4, freq: 20, outputOn: false, keypadBuf: '', phase: 0, rows: [1, 2, 3, 4].map(n => ({ n, f: '' })) },
     quizMeta: {
-      xVar: 'n', xUnit: 'none', xPow: '0',
-      yVar: 'f', yUnit: 'Hz',
-      slopeUnit: 'Hz', finalName: 'μ', finalUnit: 'kg/m',
-      hintLaw: 'Slope = Δf / Δn (Hz)  |  μ = T / (4 · L² · slope²) (kg/m) [تذكر تحويل L للمتر!]',
+      tableHeaderChecks: [{ id: 'qTH1', acc: ['Hz'], label: 'f unit (Hz)' }],
+      xVars: ['n'], xUnits: ['none', '-', '', '1', 'segments'], xPow: '0',
+      yVars: ['f'], yUnits: ['Hz'], yPow: '0',
+      slopeUnits: ['Hz', 's^-1', '1/s'], finalName: 'μ', finalUnits: ['kg/m', 'kgm^-1'],
+      hintLaw: 'Slope = Δf / Δn (Hz)  |  μ = T / (4 · L² · slope²) (kg/m) [حوّل L=1m]',
       graphCfg: { xLabel: ' ', yLabel: ' ', xMin: 0, xMax: 5, xStep: 1, yMin: 0, yMax: 120, yStep: 10 }
     },
     init() {
       const gb = document.getElementById('givenParamsBox');
-      gb.style.display = 'block';
-      gb.className = 'info-box ltr';
+      gb.style.display = 'block'; gb.className = 'info-box ltr';
       gb.innerHTML = `<strong>Givens:</strong> L = ${this.state.LCm} cm | T = ${this.state.T} N`;
       document.getElementById('graphWrap').style.display = 'block';
-      this.renderControls();
-      this.renderTable();
-      drawLabGraph({
-        xLabel: quizMode ? '' : 'n', yLabel: quizMode ? '' : 'f (Hz)',
-        xMin: 0, xMax: 5, xStep: 1, yMin: 0, yMax: 120, yStep: 10, points: []
-      });
+      this.renderControls(); this.renderTable();
+      drawLabGraph({ xLabel: quizMode ? '' : 'n', yLabel: quizMode ? '' : 'f (Hz)', xMin: 0, xMax: 5, xStep: 1, yMin: 0, yMax: 120, yStep: 10, points: [] });
     },
     randomize() {
       this.state.muTrue = +(0.8e-4 + Math.random() * 0.8e-4).toFixed(6);
-      this.state.freq = 15; this.state.outputOn = false;
-      this.state.rows.forEach(r => r.f = '');
+      this.state.freq = 15; this.state.outputOn = false; this.state.rows.forEach(r => r.f = '');
     },
     reset() {
       this.state.freq = 20; this.state.outputOn = false; this.state.keypadBuf = '';
@@ -1820,23 +1664,18 @@
     getF1() { return (1 / (2 * (this.state.LCm / 100))) * Math.sqrt(this.state.T / this.state.muTrue); },
     getModeAmplitudes() {
       const f1 = this.getF1(), f = this.state.freq, amps = [];
-      for (let n = 1; n <= 5; n++) {
-        const fn = n * f1, gamma = 1.7;
-        amps.push({ n, fn, a: gamma / Math.sqrt((f - fn) ** 2 + gamma * gamma) });
-      }
+      for (let n = 1; n <= 5; n++) { const fn = n * f1, gamma = 1.7; amps.push({ n, fn, a: gamma / Math.sqrt((f - fn) ** 2 + gamma * gamma) }); }
       return amps;
     },
     renderControls() {
-      const box = document.getElementById('controlsBox');
-      const s = this.state;
+      const box = document.getElementById('controlsBox'), s = this.state;
       box.innerHTML = `
         <div class="ctrl-row" style="align-items:flex-start;">
           <div class="ctrl-group" style="min-width:220px;">
             <label><span class="rtl">التردد (Frequency):</span><strong id="swFreqLbl">${s.freq.toFixed(1)} Hz</strong></label>
             <input type="range" id="swFreqSlider" min="5" max="125" step="0.5" value="${s.freq}">
             <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;">
-              <button class="btn" id="swMinus1">-1 Hz</button>
-              <button class="btn" id="swPlus1">+1 Hz</button>
+              <button class="btn" id="swMinus1">-1 Hz</button><button class="btn" id="swPlus1">+1 Hz</button>
               <button class="btn ${s.outputOn ? 'active-toggle' : 'warn'}" id="swOutBtn">${s.outputOn ? '🟢 Output ON' : '⚪ Output OFF'}</button>
             </div>
           </div>
@@ -1849,17 +1688,9 @@
             </div>
           </div>
         </div>`;
-      document.getElementById('swFreqSlider').oninput = e => {
-        s.freq = +e.target.value; document.getElementById('swFreqLbl').textContent = s.freq.toFixed(1) + ' Hz';
-      };
-      document.getElementById('swMinus1').onclick = () => {
-        s.freq = Math.max(1, s.freq - 1); document.getElementById('swFreqSlider').value = s.freq;
-        document.getElementById('swFreqLbl').textContent = s.freq.toFixed(1) + ' Hz';
-      };
-      document.getElementById('swPlus1').onclick = () => {
-        s.freq = Math.min(130, s.freq + 1); document.getElementById('swFreqSlider').value = s.freq;
-        document.getElementById('swFreqLbl').textContent = s.freq.toFixed(1) + ' Hz';
-      };
+      document.getElementById('swFreqSlider').oninput = e => { s.freq = +e.target.value; document.getElementById('swFreqLbl').textContent = s.freq.toFixed(1) + ' Hz'; };
+      document.getElementById('swMinus1').onclick = () => { s.freq = Math.max(1, s.freq - 1); document.getElementById('swFreqSlider').value = s.freq; document.getElementById('swFreqLbl').textContent = s.freq.toFixed(1) + ' Hz'; };
+      document.getElementById('swPlus1').onclick = () => { s.freq = Math.min(130, s.freq + 1); document.getElementById('swFreqSlider').value = s.freq; document.getElementById('swFreqLbl').textContent = s.freq.toFixed(1) + ' Hz'; };
       document.getElementById('swOutBtn').onclick = () => { s.outputOn = !s.outputOn; this.renderControls(); };
       document.querySelectorAll('#swKeypad button').forEach(b => {
         b.onclick = () => {
@@ -1875,48 +1706,33 @@
     draw(ctx, W, H) {
       ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = '#d1d5db'; ctx.fillRect(0, H - 55, W, 55);
-
       ctx.fillStyle = '#0f172a'; ctx.fillRect(160, 85, 520, 185);
       ctx.strokeStyle = '#334155'; ctx.lineWidth = 4; ctx.strokeRect(160, 85, 520, 185);
-
       ctx.fillStyle = '#475569'; ctx.fillRect(110, H - 65, 90, 14); ctx.fillRect(148, 120, 10, H - 185);
       ctx.fillStyle = '#1e293b'; ctx.fillRect(130, 150, 44, 54);
       const vibAmp = this.state.outputOn ? 4 * Math.sin(this.state.phase) : 0;
-      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(174, 177); ctx.lineTo(192, 177 + vibAmp); ctx.stroke();
-
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(174, 177); ctx.lineTo(192, 177 + vibAmp); ctx.stroke();
       ctx.fillStyle = '#475569'; ctx.fillRect(670, H - 65, 90, 14); ctx.fillRect(708, 120, 10, H - 185);
       ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(688, 184, 14, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#9a3412'; ctx.lineWidth = 2; ctx.stroke();
-
-      ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(702, 184); ctx.lineTo(702, 310); ctx.stroke();
+      ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(702, 184); ctx.lineTo(702, 310); ctx.stroke();
       ctx.fillStyle = '#eab308'; ctx.fillRect(688, 310, 28, 22);
-      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('0.25N', 702, 325);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('0.25N', 702, 325);
 
-      const x1 = 192, x2 = 688, y0 = 171, lenPx = x2 - x1;
-      const amps = this.getModeAmplitudes();
-      let bestMode = amps[0];
-      for (const m of amps) if (m.a > bestMode.a) bestMode = m;
-
+      const x1 = 192, x2 = 688, y0 = 171, lenPx = x2 - x1, amps = this.getModeAmplitudes();
+      let bestMode = amps[0]; for (const m of amps) if (m.a > bestMode.a) bestMode = m;
       if (!this.state.outputOn) {
-        ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.moveTo(x1, y0); ctx.lineTo(x2, y0); ctx.stroke();
+        ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(x1, y0); ctx.lineTo(x2, y0); ctx.stroke();
       } else {
         const env = xn => Math.min(62, amps.reduce((acc, m) => acc + m.a * 42 * Math.abs(Math.sin(m.n * Math.PI * xn)), 0));
-        ctx.fillStyle = 'rgba(248, 250, 252, 0.22)';
-        ctx.beginPath(); ctx.moveTo(x1, y0);
+        ctx.fillStyle = 'rgba(248, 250, 252, 0.22)'; ctx.beginPath(); ctx.moveTo(x1, y0);
         for (let i = 0; i <= 160; i++) ctx.lineTo(x1 + (i / 160) * lenPx, y0 - env(i / 160));
         for (let i = 160; i >= 0; i--) ctx.lineTo(x1 + (i / 160) * lenPx, y0 + env(i / 160));
         ctx.closePath(); ctx.fill();
-
         for (const sgn of [1, -1]) {
-          ctx.strokeStyle = sgn === 1 ? '#ffffff' : 'rgba(226,232,240,0.6)'; ctx.lineWidth = 2;
-          ctx.beginPath();
+          ctx.strokeStyle = sgn === 1 ? '#ffffff' : 'rgba(226,232,240,0.6)'; ctx.lineWidth = 2; ctx.beginPath();
           for (let i = 0; i <= 160; i++) {
-            const xn = i / 160;
-            let disp = 0;
+            const xn = i / 160; let disp = 0;
             for (const m of amps) disp += m.a * 42 * Math.sin(m.n * Math.PI * xn) * Math.sin(this.state.phase * (1 + 0.1 * m.n));
             if (i === 0) ctx.moveTo(x1, y0 + sgn * disp); else ctx.lineTo(x1 + xn * lenPx, y0 + sgn * disp);
           }
@@ -1924,58 +1740,31 @@
         }
       }
 
-      // UNI-T Function Generator
       const fgX = 60, fgY = 295, fgW = 340, fgH = 140;
-      ctx.fillStyle = '#e5e7eb'; ctx.fillRect(fgX, fgY, fgW, fgH);
-      ctx.strokeStyle = '#6b7280'; ctx.lineWidth = 2; ctx.strokeRect(fgX, fgY, fgW, fgH);
+      ctx.fillStyle = '#e5e7eb'; ctx.fillRect(fgX, fgY, fgW, fgH); ctx.strokeStyle = '#6b7280'; ctx.lineWidth = 2; ctx.strokeRect(fgX, fgY, fgW, fgH);
       ctx.fillStyle = '#1e3a8a'; ctx.fillRect(fgX + 14, fgY + 14, 190, 95);
-      ctx.fillStyle = '#facc15'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'left';
-      ctx.fillText('UNI-T  UTG9005C-II', fgX + 22, fgY + 32);
-      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 20px monospace';
-      ctx.fillText(`${this.state.freq.toFixed(2)} Hz`, fgX + 22, fgY + 62);
-      ctx.fillStyle = '#93c5fd'; ctx.font = '11px monospace';
-      ctx.fillText('Ampl: 19.60 Vpp  Sine', fgX + 22, fgY + 90);
-      ctx.fillStyle = this.state.outputOn ? '#22c55e' : '#64748b';
-      ctx.fillRect(fgX + 230, fgY + 28, 86, 32);
-      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('OUTPUT', fgX + 273, fgY + 48);
+      ctx.fillStyle = '#facc15'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'left'; ctx.fillText('UNI-T  UTG9005C-II', fgX + 22, fgY + 32);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 20px monospace'; ctx.fillText(`${this.state.freq.toFixed(2)} Hz`, fgX + 22, fgY + 62);
+      ctx.fillStyle = '#93c5fd'; ctx.font = '11px monospace'; ctx.fillText('Ampl: 19.60 Vpp  Sine', fgX + 22, fgY + 90);
+      ctx.fillStyle = this.state.outputOn ? '#22c55e' : '#64748b'; ctx.fillRect(fgX + 230, fgY + 28, 86, 32);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('OUTPUT', fgX + 273, fgY + 48);
 
       ctx.fillStyle = '#0f172a'; ctx.fillRect(430, 305, 235, 120);
-      ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left';
-      ctx.fillText('L = 100 cm | T = 0.25 N', 446, 330);
-      if (!this.state.outputOn) {
-        ctx.fillStyle = '#f87171'; ctx.fillText('Output OFF', 446, 360);
-      } else if (quizMode) {
-        ctx.fillStyle = '#facc15'; ctx.fillText('Quiz Mode:', 446, 360);
-        ctx.fillStyle = '#e2e8f0'; ctx.font = '12px sans-serif';
-        ctx.fillText('Tune f visually to get n = 1..4', 446, 386);
-      } else {
-        const resPct = Math.round(bestMode.a * 100);
-        ctx.fillStyle = resPct > 85 ? '#4ade80' : '#facc15';
-        ctx.fillText(`Closest Mode: n = ${bestMode.n} (${resPct}%)`, 446, 360);
-      }
+      ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left'; ctx.fillText('L = 100 cm | T = 0.25 N', 446, 330);
+      if (!this.state.outputOn) { ctx.fillStyle = '#f87171'; ctx.fillText('Output OFF', 446, 360); }
+      else if (quizMode) { ctx.fillStyle = '#facc15'; ctx.fillText('Quiz Mode:', 446, 360); ctx.fillStyle = '#e2e8f0'; ctx.font = '12px sans-serif'; ctx.fillText('Tune f visually to get n = 1..4', 446, 386); }
+      else { const resPct = Math.round(bestMode.a * 100); ctx.fillStyle = resPct > 85 ? '#4ade80' : '#facc15'; ctx.fillText(`Closest Mode: n = ${bestMode.n} (${resPct}%)`, 446, 360); }
     },
     renderTable() {
-      const headHTML = quizMode
-        ? `<th>n</th><th>f (<input class="q-inp sm" id="qTH1" placeholder="unit">)</th>`
-        : `<th>n</th><th>f (Hz)</th>`;
-      const rowsHTML = this.state.rows.map((r, i) => `
-        <tr><td><strong>${r.n}</strong></td>
-        <td><input type="number" step="0.1" data-row="${i}" value="${r.f}" placeholder="Hz"></td></tr>`).join('');
-      document.getElementById('tableWrap').innerHTML = `
-        <table class="lab-table"><thead><tr>${headHTML}</tr></thead><tbody>${rowsHTML}</tbody></table>`;
-      document.querySelectorAll('#tableWrap input[data-row]').forEach(inp => {
-        inp.oninput = e => { this.state.rows[+e.target.dataset.row].f = e.target.value; };
-      });
+      const headHTML = quizMode ? `<th>n</th><th>f (<input class="q-inp sm" id="qTH1" placeholder="unit">)</th>` : `<th>n</th><th>f (Hz)</th>`;
+      const rowsHTML = this.state.rows.map((r, i) => `<tr><td><strong>${r.n}</strong></td><td><input type="number" step="0.1" data-row="${i}" value="${r.f}" placeholder="Hz"></td></tr>`).join('');
+      document.getElementById('tableWrap').innerHTML = `<table class="lab-table"><thead><tr>${headHTML}</tr></thead><tbody>${rowsHTML}</tbody></table>`;
+      document.querySelectorAll('#tableWrap input[data-row]').forEach(inp => { inp.oninput = e => { this.state.rows[+e.target.dataset.row].f = e.target.value; }; });
     },
-    getStudentPoints() {
-      return this.state.rows.filter(r => r.f !== '' && !isNaN(+r.f)).map(r => ({ x: r.n, y: +r.f }));
-    },
+    getStudentPoints() { return this.state.rows.filter(r => r.f !== '' && !isNaN(+r.f)).map(r => ({ x: r.n, y: +r.f })); },
     recordReading() {
       if (!this.state.outputOn) { alert('شغل Output أولاً!'); return; }
-      const amps = this.getModeAmplitudes();
-      let best = amps[0];
-      for (const m of amps) if (m.a > best.a) best = m;
+      const amps = this.getModeAmplitudes(); let best = amps[0]; for (const m of amps) if (m.a > best.a) best = m;
       const row = this.state.rows.find(r => r.n === best.n);
       if (!row) { alert('اضبط التردد قرب n = 1..4'); return; }
       row.f = +this.state.freq.toFixed(1); this.renderTable();
@@ -1983,26 +1772,14 @@
     calcCols() { this.recordReading(); },
     getModelSolution() {
       const f1 = this.getF1();
-      return {
-        pts: [1, 2, 3, 4].map(n => ({ x: n, y: +(n * f1).toFixed(1) })),
-        slope: f1, finalVal: this.state.muTrue, line: { m: f1, b: 0 }
-      };
+      return { pts: [1, 2, 3, 4].map(n => ({ x: n, y: +(n * f1).toFixed(1) })), slope: f1, finalVal: this.state.muTrue, line: { m: f1, b: 0 } };
     },
     plot() {
       const pts = this.getStudentPoints();
       if (pts.length < 2) { alert('سجّل نقطتين على الأقل!'); return; }
-      const slope = fitOrigin(pts);
-      const xRef = 3, yRef = +(slope * xRef).toFixed(1);
-      const L = this.state.LCm / 100;
-      const muCalc = this.state.T / (4 * L * L * slope * slope);
-      drawLabGraph({
-        xLabel: 'n', yLabel: 'f (Hz)',
-        xMin: 0, xMax: 5, xStep: 1, yMin: 0, yMax: 120, yStep: 10,
-        points: pts, line: { m: slope, b: 0 }, slopeMark: { x1: 0, y1: 0, x2: xRef, y2: yRef }
-      });
-      document.getElementById('resultBox').innerHTML = `
-        <div class="ltr"><strong>Slope</strong> = (${yRef} - 0) / (${xRef} - 0) = <strong>${slope.toFixed(2)} Hz</strong></div>
-        <div class="ltr"><span class="formula-badge">μ = T / (4·L²·slope²) = ${muCalc.toExponential(3)} kg/m</span> (الحقيقي: ${this.state.muTrue.toExponential(3)})</div>`;
+      const slope = fitOrigin(pts), xRef = 3, yRef = +(slope * xRef).toFixed(1), L = this.state.LCm / 100, muCalc = this.state.T / (4 * L * L * slope * slope);
+      drawLabGraph({ xLabel: 'n', yLabel: 'f (Hz)', xMin: 0, xMax: 5, xStep: 1, yMin: 0, yMax: 120, yStep: 10, points: pts, line: { m: slope, b: 0 }, slopeMark: { x1: 0, y1: 0, x2: xRef, y2: yRef } });
+      document.getElementById('resultBox').innerHTML = `<div class="ltr"><strong>Slope</strong> = ${slope.toFixed(2)} Hz | <span class="formula-badge">μ = ${muCalc.toExponential(3)} kg/m</span> (الحقيقي: ${this.state.muTrue.toExponential(3)})</div>`;
     }
   };
 
@@ -2014,32 +1791,31 @@
     subAr: "سرعة الصوت في الهواء — تحديد أول رنين بالأنبوبة المائية وحساب V = 4 × slope",
     apparatus: ["Function Generator", "Speaker", "Two Tubes + Red Water", "Wooden Ruler", "Stand"],
     steps: [
-      "اضبط التردد على <b>900 Hz</b> واضغط <b>Output</b>.",
-      "حرك الأنبوبة اليمين لحد ما تسمع <b>أعلى صوت (أول رنين)</b> واقرأ طول عمود الهواء <b>L</b>.",
+      "شغل <b>Output</b> عند <b>900 Hz</b> وحرك الأنبوبة اليمين لحد <b>أعلى صوت</b> واقرأ <b>L</b>.",
       "كرر عند <b>800, 700, 600, 500 Hz</b> واحسب <b>1/f (sec)×10⁻³</b>.",
-      "ارسم <b>L (m)×10⁻²</b> على الـ Y و <b>1/f (sec)×10⁻³</b> على الـ X (يقطع الجزء السالب ~ -0.6).",
-      "احسب الميل من نقطتين على الخط ثم <span class='formula-badge'>V = 4 × slope</span>."
+      "ارسم <b>L (m)×10⁻²</b> على Y و <b>1/f (sec)×10⁻³</b> على X (يقطع السالب ~ -0.6).",
+      "احسب الميل من نقطتين ثم <span class='formula-badge'>V = 4 × slope</span>."
     ],
-    state: {
-      vTrue: 340, endCorrCm: 0.6, freq: 900, outputOn: false, audioEnabled: false, airLenCm: 12.0,
-      rows: [900, 800, 700, 600, 500].map(f => ({ f, l: '', invf: '' }))
-    },
+    state: { vTrue: 340, endCorrCm: 0.6, freq: 900, outputOn: false, audioEnabled: false, airLenCm: 12.0, rows: [900, 800, 700, 600, 500].map(f => ({ f, l: '', invf: '' })) },
     quizMeta: {
-      xVar: '1/f', xUnit: 'sec', xPow: '-3',
-      yVar: 'L', yUnit: 'm', yPow: '-2',
-      slopeUnit: 'm/sec', finalName: 'V', finalUnit: 'm/sec',
+      tableHeaderChecks: [
+        { id: 'qTH1', acc: ['Hz'], label: 'f unit (Hz)' },
+        { id: 'qTH2', acc: ['m'], label: 'L unit (m)' },
+        { id: 'qTH2p', acc: ['-2'], label: 'L factor (10^-2)' },
+        { id: 'qTH3', acc: ['sec', 's'], label: '1/f unit (sec)' },
+        { id: 'qTH3p', acc: ['-3'], label: '1/f factor (10^-3)' }
+      ],
+      xVars: ['1/f'], xUnits: ['sec', 's'], xPow: '-3',
+      yVars: ['L'], yUnits: ['m'], yPow: '-2',
+      slopeUnits: ['m/sec', 'm/s'], finalName: 'V', finalUnits: ['m/sec', 'm/s'],
       hintLaw: 'Slope = [(y₂-y₁)×10⁻²] / [(x₂-x₁)×10⁻³] (m/sec)  |  V = 4 × Slope (m/sec)',
       graphCfg: { xLabel: ' ', yLabel: ' ', xMin: 0, xMax: 2.5, xStep: 0.5, yMin: -2, yMax: 20, yStep: 2 }
     },
     init() {
       document.getElementById('givenParamsBox').style.display = 'none';
       document.getElementById('graphWrap').style.display = 'block';
-      this.renderControls();
-      this.renderTable();
-      drawLabGraph({
-        xLabel: quizMode ? '' : '1/f (sec) × 10⁻³', yLabel: quizMode ? '' : 'L (m) × 10⁻²',
-        xMin: 0, xMax: 2.5, xStep: 0.5, yMin: -2, yMax: 20, yStep: 2, points: []
-      });
+      this.renderControls(); this.renderTable();
+      drawLabGraph({ xLabel: quizMode ? '' : '1/f (sec) × 10⁻³', yLabel: quizMode ? '' : 'L (m) × 10⁻²', xMin: 0, xMax: 2.5, xStep: 0.5, yMin: -2, yMax: 20, yStep: 2, points: [] });
     },
     randomize() {
       this.state.vTrue = Math.round(325 + Math.random() * 28);
@@ -2047,20 +1823,15 @@
       this.state.rows.forEach(r => { r.l = ''; r.invf = ''; });
     },
     reset() {
-      this.state.freq = 900; this.state.outputOn = false; this.state.audioEnabled = false;
-      this.state.airLenCm = 12.0; stopSoundTone();
+      this.state.freq = 900; this.state.outputOn = false; this.state.audioEnabled = false; this.state.airLenCm = 12.0; stopSoundTone();
       if (!quizMode) this.state.vTrue = 340;
       this.state.rows.forEach(r => { r.l = ''; r.invf = ''; });
       this.init();
     },
     getResonanceLCm() { return (this.state.vTrue / (4 * this.state.freq)) * 100 - this.state.endCorrCm; },
-    getLoudness() {
-      if (!this.state.outputOn) return 0;
-      return 0.12 + 0.88 / (1 + ((this.state.airLenCm - this.getResonanceLCm()) / 0.42) ** 2);
-    },
+    getLoudness() { return !this.state.outputOn ? 0 : 0.12 + 0.88 / (1 + ((this.state.airLenCm - this.getResonanceLCm()) / 0.42) ** 2); },
     renderControls() {
-      const box = document.getElementById('controlsBox');
-      const s = this.state;
+      const box = document.getElementById('controlsBox'), s = this.state;
       box.innerHTML = `
         <div class="ctrl-row">
           <div class="ctrl-group">
@@ -2082,16 +1853,9 @@
           </div>
         </div>`;
       box.querySelectorAll('button[data-f]').forEach(b => { b.onclick = () => { s.freq = +b.dataset.f; this.renderControls(); }; });
-      document.getElementById('ssOutBtn').onclick = () => {
-        s.outputOn = !s.outputOn; if (!s.outputOn) stopSoundTone(); this.renderControls();
-      };
-      document.getElementById('ssAudioBtn').onclick = () => {
-        s.audioEnabled = !s.audioEnabled; if (!s.audioEnabled) stopSoundTone(); this.renderControls();
-      };
-      document.getElementById('ssAirSlider').oninput = e => {
-        s.airLenCm = +e.target.value;
-        if (!quizMode) document.getElementById('ssAirLbl').textContent = s.airLenCm.toFixed(1) + ' cm';
-      };
+      document.getElementById('ssOutBtn').onclick = () => { s.outputOn = !s.outputOn; if (!s.outputOn) stopSoundTone(); this.renderControls(); };
+      document.getElementById('ssAudioBtn').onclick = () => { s.audioEnabled = !s.audioEnabled; if (!s.audioEnabled) stopSoundTone(); this.renderControls(); };
+      document.getElementById('ssAirSlider').oninput = e => { s.airLenCm = +e.target.value; if (!quizMode) document.getElementById('ssAirLbl').textContent = s.airLenCm.toFixed(1) + ' cm'; };
     },
     update() {
       const loud = this.getLoudness();
@@ -2099,84 +1863,50 @@
       else stopSoundTone();
     },
     draw(ctx, W, H) {
-      ctx.fillStyle = '#f1f5f9'; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, H - 36, W, 36);
-
-      ctx.fillStyle = 'rgba(203, 213, 225, 0.5)'; ctx.fillRect(150, 45, 220, H - 85);
-      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.strokeRect(150, 45, 220, H - 85);
-
-      const t1X = 195, tTop = 65, tH = 300, tW = 28;
-      const cmToPx = cm => tTop + (cm / 25) * tH;
-      const waterY = cmToPx(this.state.airLenCm);
-
-      const shiftPx = (12 - this.state.airLenCm) * 10;
-      const t2X = 295, t2Top = 65 + shiftPx, t2H = 260;
+      ctx.fillStyle = '#f1f5f9'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, H - 36, W, 36);
+      ctx.fillStyle = 'rgba(203, 213, 225, 0.5)'; ctx.fillRect(150, 45, 220, H - 85); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.strokeRect(150, 45, 220, H - 85);
+      const t1X = 195, tTop = 65, tH = 300, tW = 28, cmToPx = cm => tTop + (cm / 25) * tH, waterY = cmToPx(this.state.airLenCm);
+      const shiftPx = (12 - this.state.airLenCm) * 10, t2X = 295, t2Top = 65 + shiftPx, t2H = 260;
 
       ctx.strokeStyle = '#f97316'; ctx.lineWidth = 10; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(t1X + tW / 2, tTop + tH);
-      ctx.bezierCurveTo(t1X + tW / 2, H - 20, t2X + tW / 2, H - 20, t2X + tW / 2, t2Top + t2H);
-      ctx.stroke();
-
-      ctx.fillStyle = 'rgba(220, 38, 38, 0.78)';
-      ctx.fillRect(t1X + 2, waterY, tW - 4, tTop + tH - waterY);
+      ctx.beginPath(); ctx.moveTo(t1X + tW / 2, tTop + tH); ctx.bezierCurveTo(t1X + tW / 2, H - 20, t2X + tW / 2, H - 20, t2X + tW / 2, t2Top + t2H); ctx.stroke();
+      ctx.fillStyle = 'rgba(220, 38, 38, 0.78)'; ctx.fillRect(t1X + 2, waterY, tW - 4, tTop + tH - waterY);
       if (waterY < t2Top + t2H) ctx.fillRect(t2X + 2, waterY, tW - 4, t2Top + t2H - waterY);
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 2; ctx.strokeRect(t1X, tTop, tW, tH); ctx.strokeRect(t2X, t2Top, tW, t2H);
 
-      ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
-      ctx.strokeRect(t1X, tTop, tW, tH); ctx.strokeRect(t2X, t2Top, tW, t2H);
-
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(t1X - 38, tTop, 32, tH);
-      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1; ctx.strokeRect(t1X - 38, tTop, 32, tH);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(t1X - 38, tTop, 32, tH); ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1; ctx.strokeRect(t1X - 38, tTop, 32, tH);
       ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'right';
       for (let cm = 0; cm <= 25; cm++) {
         const ty = cmToPx(cm), maj = cm % 5 === 0;
         ctx.beginPath(); ctx.moveTo(t1X - 6, ty); ctx.lineTo(t1X - 6 - (maj ? 10 : 5), ty); ctx.stroke();
         if (maj) ctx.fillText(String(cm), t1X - 18, ty + 3);
       }
-
-      ctx.fillStyle = '#1e293b'; ctx.fillRect(t1X - 4, tTop - 32, tW + 8, 22);
-      ctx.fillStyle = '#64748b'; ctx.fillRect(t1X + 4, tTop - 10, tW - 8, 5);
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(t1X - 4, tTop - 32, tW + 8, 22); ctx.fillStyle = '#64748b'; ctx.fillRect(t1X + 4, tTop - 10, tW - 8, 5);
       const loud = this.getLoudness();
       if (this.state.outputOn) {
         ctx.strokeStyle = `rgba(34, 197, 94, ${0.3 + loud * 0.7})`; ctx.lineWidth = 2;
-        for (let w = 1; w <= 3; w++) {
-          ctx.beginPath(); ctx.arc(t1X + tW / 2, tTop - 4, 10 + w * 7, 0.2, Math.PI - 0.2); ctx.stroke();
-        }
+        for (let w = 1; w <= 3; w++) { ctx.beginPath(); ctx.arc(t1X + tW / 2, tTop - 4, 10 + w * 7, 0.2, Math.PI - 0.2); ctx.stroke(); }
       }
 
-      // Zoom Meniscus (Using absolute integer mm ticks!)
       const zx = 445, zy = 40, zw = 335, zh = 180;
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(zx, zy, zw, zh);
-      ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 3; ctx.strokeRect(zx, zy, zw, zh);
-      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left';
-      ctx.fillText('🔍 Zoom: Air Column L (Red Water Level)', zx + 12, zy + 22);
-
-      ctx.save();
-      ctx.beginPath(); ctx.rect(zx + 8, zy + 32, zw - 16, zh - 40); ctx.clip();
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(zx, zy, zw, zh); ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 3; ctx.strokeRect(zx, zy, zw, zh);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left'; ctx.fillText('🔍 Zoom: Air Column L (Red Water Level)', zx + 12, zy + 22);
+      ctx.save(); ctx.beginPath(); ctx.rect(zx + 8, zy + 32, zw - 16, zh - 40); ctx.clip();
       const pxPerCm = 34, midY = zy + 110;
-      ctx.fillStyle = 'rgba(220, 38, 38, 0.78)'; ctx.fillRect(zx + 150, midY, 50, 120);
-      ctx.strokeStyle = '#475569'; ctx.lineWidth = 2; ctx.strokeRect(zx + 150, zy + 32, 50, zh - 40);
-
-      const minMm = Math.max(0, Math.floor((this.state.airLenCm - 2.2) * 10));
-      const maxMm = Math.ceil((this.state.airLenCm + 2.2) * 10);
+      ctx.fillStyle = 'rgba(220, 38, 38, 0.78)'; ctx.fillRect(zx + 150, midY, 50, 120); ctx.strokeStyle = '#475569'; ctx.lineWidth = 2; ctx.strokeRect(zx + 150, zy + 32, 50, zh - 40);
+      const minMm = Math.max(0, Math.floor((this.state.airLenCm - 2.2) * 10)), maxMm = Math.ceil((this.state.airLenCm + 2.2) * 10);
       for (let mm = minMm; mm <= maxMm; mm++) {
-        const cmVal = mm / 10;
-        const py = midY + (cmVal - this.state.airLenCm) * pxPerCm;
-        const isCm = mm % 10 === 0, isHalf = mm % 5 === 0;
+        const cmVal = mm / 10, py = midY + (cmVal - this.state.airLenCm) * pxPerCm, isCm = mm % 10 === 0, isHalf = mm % 5 === 0;
         ctx.strokeStyle = '#0f172a'; ctx.lineWidth = isCm ? 1.6 : 0.8;
         ctx.beginPath(); ctx.moveTo(zx + 146, py); ctx.lineTo(zx + 146 - (isCm ? 14 : isHalf ? 9 : 5), py); ctx.stroke();
-        if (isCm) {
-          ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'right';
-          ctx.fillText(Math.round(cmVal) + ' cm', zx + 126, py + 4);
-        }
+        if (isCm) { ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'right'; ctx.fillText(Math.round(cmVal) + ' cm', zx + 126, py + 4); }
       }
       ctx.restore();
 
       ctx.fillStyle = '#0f172a'; ctx.fillRect(zx, zy + zh + 18, zw, 165);
       ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'left';
       ctx.fillText(quizMode ? `f = ${this.state.freq} Hz` : `f = ${this.state.freq} Hz | L = ${this.state.airLenCm.toFixed(1)} cm`, zx + 14, zy + zh + 45);
-      ctx.fillStyle = '#e2e8f0'; ctx.font = '12px sans-serif';
-      ctx.fillText('Resonance Sound Level:', zx + 14, zy + zh + 75);
-
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '12px sans-serif'; ctx.fillText('Resonance Sound Level:', zx + 14, zy + zh + 75);
       ctx.fillStyle = '#334155'; ctx.fillRect(zx + 14, zy + zh + 88, zw - 28, 26);
       ctx.fillStyle = loud > 0.88 ? '#22c55e' : loud > 0.55 ? '#facc15' : '#38bdf8';
       ctx.fillRect(zx + 14, zy + zh + 88, (zw - 28) * loud, 26);
@@ -2193,30 +1923,18 @@
         <tr><td><strong>${r.f}</strong></td>
         <td><input type="number" step="0.1" data-col="l" data-row="${i}" value="${r.l}" placeholder="cm"></td>
         <td><input type="number" step="0.01" data-col="invf" data-row="${i}" value="${r.invf}" placeholder="1/f"></td></tr>`).join('');
-      document.getElementById('tableWrap').innerHTML = `
-        <table class="lab-table"><thead><tr>${headHTML}</tr></thead><tbody>${rowsHTML}</tbody></table>`;
-      document.querySelectorAll('#tableWrap input[data-row]').forEach(inp => {
-        inp.oninput = e => { this.state.rows[+e.target.dataset.row][e.target.dataset.col] = e.target.value; };
-      });
+      document.getElementById('tableWrap').innerHTML = `<table class="lab-table"><thead><tr>${headHTML}</tr></thead><tbody>${rowsHTML}</tbody></table>`;
+      document.querySelectorAll('#tableWrap input[data-row]').forEach(inp => { inp.oninput = e => { this.state.rows[+e.target.dataset.row][e.target.dataset.col] = e.target.value; }; });
     },
-    getStudentPoints() {
-      return this.state.rows.filter(r => r.l !== '' && r.invf !== '' && !isNaN(+r.l) && !isNaN(+r.invf))
-        .map(r => ({ x: +r.invf, y: +r.l }));
-    },
+    getStudentPoints() { return this.state.rows.filter(r => r.l !== '' && r.invf !== '' && !isNaN(+r.l) && !isNaN(+r.invf)).map(r => ({ x: +r.invf, y: +r.l })); },
     recordReading() {
       if (!this.state.outputOn) { alert('شغل Output أولاً!'); return; }
       const row = this.state.rows.find(r => r.f === this.state.freq);
       if (row) { row.l = +this.state.airLenCm.toFixed(1); this.renderTable(); }
     },
-    calcCols() {
-      this.state.rows.forEach(r => { r.invf = +((1 / r.f) * 1000).toFixed(2); });
-      this.renderTable();
-    },
+    calcCols() { this.state.rows.forEach(r => { r.invf = +((1 / r.f) * 1000).toFixed(2); }); this.renderTable(); },
     getModelSolution() {
-      const pts = this.state.rows.map(r => ({
-        x: +((1 / r.f) * 1000).toFixed(2),
-        y: +(((this.state.vTrue / (4 * r.f)) * 100) - this.state.endCorrCm).toFixed(1)
-      }));
+      const pts = this.state.rows.map(r => ({ x: +((1 / r.f) * 1000).toFixed(2), y: +(((this.state.vTrue / (4 * r.f)) * 100) - this.state.endCorrCm).toFixed(1) }));
       const slopeSI = this.state.vTrue / 4;
       return { pts, slope: slopeSI, finalVal: this.state.vTrue, line: { m: slopeSI / 10, b: -this.state.endCorrCm } };
     },
@@ -2224,83 +1942,62 @@
       this.calcCols();
       const pts = this.getStudentPoints();
       if (pts.length < 2) { alert('سجّل قراءتين على الأقل!'); return; }
-      const { m, b } = fitLinear(pts);
-      const slopeSI = m * 10, V = 4 * slopeSI;
+      const { m, b } = fitLinear(pts), slopeSI = m * 10, V = 4 * slopeSI;
       const x1 = 1.0, y1 = +(m * x1 + b).toFixed(2), x2 = 2.0, y2 = +(m * x2 + b).toFixed(2);
-      drawLabGraph({
-        xLabel: '1/f (sec) × 10⁻³', yLabel: 'L (m) × 10⁻²',
-        xMin: 0, xMax: 2.5, xStep: 0.5, yMin: -2, yMax: 20, yStep: 2,
-        points: pts, line: { m, b }, slopeMark: { x1, y1, x2, y2 }
-      });
-      document.getElementById('resultBox').innerHTML = `
-        <div class="ltr"><strong>Y-intercept:</strong> ${b.toFixed(2)} cm | <strong>Slope</strong> = ${slopeSI.toFixed(2)} m/sec</div>
-        <div class="ltr"><span class="formula-badge">V = 4 × slope = ${V.toFixed(1)} m/sec</span> (الحقيقي: ${this.state.vTrue} m/sec)</div>`;
+      drawLabGraph({ xLabel: '1/f (sec) × 10⁻³', yLabel: 'L (m) × 10⁻²', xMin: 0, xMax: 2.5, xStep: 0.5, yMin: -2, yMax: 20, yStep: 2, points: pts, line: { m, b }, slopeMark: { x1, y1, x2, y2 } });
+      document.getElementById('resultBox').innerHTML = `<div class="ltr"><strong>Slope</strong> = ${slopeSI.toFixed(2)} m/sec | <span class="formula-badge">V = 4 × slope = ${V.toFixed(1)} m/sec</span> (الحقيقي: ${this.state.vTrue})</div>`;
     }
   };
 
   // =========================================================
-  // 7. CONVEX LENS ONLY (With 10 cm Object Offset Awareness!)
+  // 7. CONVEX LENS ONLY
   // =========================================================
   const expOptics = {
     title: "7. Convex Lens",
-    subAr: "العدسة المحدبة — انتبه! الجسم عند 10 cm (لو مطلوب o=20 تظبط العدسة عند 30 على المسطرة)",
+    subAr: "العدسة المحدبة — انتبه! الجسم عند 10 cm (مطلوب o=20 → تظبط العدسة عند 30 على المسطرة)",
     apparatus: ["Optical Bench", "Light Source", "Object Arrow", "Convex Lens", "White Screen"],
     steps: [
-      "الجسم (السهم) متثبت عند <b>10 cm</b>. يعني لو الجدول طالب <b>o = 20 cm</b> تحط العدسة عند <b>30 cm</b> (أو o=30 → 40 cm).",
-      "حرك الحائل خلف العدسة لحد ما تظهر <b>أوضح صورة مقلوبة</b> للسهم.",
-      "احسب المسافة بين العدسة والحائل <b>i = Screen - Lens (cm)</b>.",
-      "كرر لقيم o في الجدول واحسب <b>O = 100/o</b> و <b>I = 100/i</b>.",
-      "ارسم I على الـ Y و O على الـ X، هات تقاطع المحورين <b>F₁, F₂</b> واحسب <span class='formula-badge'>F = (F₁+F₂)/2</span> و <span class='formula-badge'>f = 100/F</span>."
+      "الجسم عند <b>10 cm</b>. يعني لو مطلوب <b>o = 20 cm</b> تحط العدسة عند <b>30 cm</b> (أو o=30 → 40).",
+      "حرك الحائل لحد ما تظهر <b>أوضح صورة مقلوبة</b> للسهم، وسجل <b>i = Screen - Lens</b>.",
+      "احسب <b>O = 100/o</b> و <b>I = 100/i</b>.",
+      "ارسم I على Y و O على X، هات تقاطع المحورين <b>F₁, F₂</b> واحسب <span class='formula-badge'>F = (F₁+F₂)/2</span> و <span class='formula-badge'>f = 100/F</span>."
     ],
-    state: {
-      fTrue: 13.9, objPosCm: 10, lensPosCm: 40, screenPosCm: 66,
-      rows: [30, 35, 40, 45, 50].map(o => ({ o, i: '', O: '', I: '' }))
-    },
+    state: { fTrue: 13.9, objPosCm: 10, lensPosCm: 40, screenPosCm: 66, rows: [30, 35, 40, 45, 50].map(o => ({ o, i: '', O: '', I: '' })) },
     quizMeta: {
-      xVar: 'O', xUnit: 'm⁻¹', xPow: '0',
-      yVar: 'I', yUnit: 'm⁻¹',
-      isOptics: true,
-      finalName: 'f', finalUnit: 'cm',
+      tableHeaderChecks: [
+        { id: 'qTH1', acc: ['cm'], label: 'o unit (cm)' },
+        { id: 'qTH2', acc: ['cm'], label: 'i unit (cm)' },
+        { id: 'qTH3', acc: ['m⁻¹', 'm^-1', 'D'], label: 'O unit (m⁻¹)' },
+        { id: 'qTH4', acc: ['m⁻¹', 'm^-1', 'D'], label: 'I unit (m⁻¹)' }
+      ],
+      xVars: ['O'], xUnits: ['m⁻¹', 'm^-1', 'D'], xPow: '0',
+      yVars: ['I'], yUnits: ['m⁻¹', 'm^-1', 'D'], yPow: '0',
+      isOptics: true, finalName: 'f', finalUnits: ['cm'],
       hintLaw: 'O = 100/o, I = 100/i (m⁻¹)  |  F = (F₁ + F₂) / 2 (m⁻¹)  |  f = 100 / F (cm)',
       graphCfg: { xLabel: ' ', yLabel: ' ', xMin: 0, xMax: 9, xStep: 1, yMin: 0, yMax: 9, yStep: 1 }
     },
     init() {
       document.getElementById('givenParamsBox').style.display = 'none';
       document.getElementById('graphWrap').style.display = 'block';
-      this.renderControls();
-      this.renderTable();
-      drawLabGraph({
-        xLabel: quizMode ? '' : 'O (m⁻¹)', yLabel: quizMode ? '' : 'I (m⁻¹)',
-        xMin: 0, xMax: 9, xStep: 1, yMin: 0, yMax: 9, yStep: 1, points: []
-      });
+      this.renderControls(); this.renderTable();
+      drawLabGraph({ xLabel: quizMode ? '' : 'O (m⁻¹)', yLabel: quizMode ? '' : 'I (m⁻¹)', xMin: 0, xMax: 9, xStep: 1, yMin: 0, yMax: 9, yStep: 1, points: [] });
     },
     randomize() {
       this.state.fTrue = +(11.5 + Math.random() * 5.0).toFixed(1);
-      const oStarts = [20, 25, 30];
-      const o0 = oStarts[Math.floor(Math.random() * oStarts.length)];
+      const o0 = [20, 25, 30][Math.floor(Math.random() * 3)];
       this.state.rows = [0, 5, 10, 15, 20].map(d => ({ o: o0 + d, i: '', O: '', I: '' }));
-      this.state.lensPosCm = 10 + o0;
-      this.state.screenPosCm = this.state.lensPosCm + 25;
+      this.state.lensPosCm = 10 + o0; this.state.screenPosCm = this.state.lensPosCm + 25;
     },
     reset() {
       this.state.lensPosCm = 40; this.state.screenPosCm = 66;
-      if (!quizMode) {
-        this.state.fTrue = 13.9;
-        this.state.rows = [30, 35, 40, 45, 50].map(o => ({ o, i: '', O: '', I: '' }));
-      } else {
-        this.state.rows.forEach(r => { r.i = ''; r.O = ''; r.I = ''; });
-      }
+      if (!quizMode) { this.state.fTrue = 13.9; this.state.rows = [30, 35, 40, 45, 50].map(o => ({ o, i: '', O: '', I: '' })); }
+      else this.state.rows.forEach(r => { r.i = ''; r.O = ''; r.I = ''; });
       this.init();
     },
-    getExactImageDist() {
-      const o = this.state.lensPosCm - this.state.objPosCm;
-      return (o * this.state.fTrue) / (o - this.state.fTrue);
-    },
+    getExactImageDist() { const o = this.state.lensPosCm - this.state.objPosCm; return (o * this.state.fTrue) / (o - this.state.fTrue); },
     getMeasuredImageDist() { return this.state.screenPosCm - this.state.lensPosCm; },
     renderControls() {
-      const box = document.getElementById('controlsBox');
-      const s = this.state;
-      const o = s.lensPosCm - s.objPosCm;
+      const box = document.getElementById('controlsBox'), s = this.state, o = s.lensPosCm - s.objPosCm;
       box.innerHTML = `
         <div class="ctrl-row">
           <div class="ctrl-group">
@@ -2314,14 +2011,10 @@
             <input type="range" id="opScrSlider" min="${s.lensPosCm + 5}" max="100" step="0.2" value="${s.screenPosCm}">
           </div>
         </div>
-        ${quizMode ? '' : `<div class="rtl" style="font-size:0.8rem; color:var(--warn); font-weight:700;">⚠️ تنبيه: الجسم واقف عند 10 cm — يعني لو الجدول طالب o = 20 cm لازم تحط العدسة عند 30 cm!</div>`}
-      `;
+        ${quizMode ? '' : `<div class="rtl" style="font-size:0.8rem; color:var(--warn); font-weight:700;">⚠️ تنبيه: الجسم واقف عند 10 cm — لو مطلوب o = 20 cm لازم تحط العدسة عند 30 cm!</div>`}`;
       document.getElementById('opOptSlider').oninput = e => {
-        s.lensPosCm = +e.target.value;
-        const scr = document.getElementById('opScrSlider');
-        scr.min = s.lensPosCm + 5;
-        if (s.screenPosCm < +scr.min) s.screenPosCm = +scr.min;
-        scr.value = s.screenPosCm;
+        s.lensPosCm = +e.target.value; const scr = document.getElementById('opScrSlider'); scr.min = s.lensPosCm + 5;
+        if (s.screenPosCm < +scr.min) s.screenPosCm = +scr.min; scr.value = s.screenPosCm;
         document.getElementById('opOptLbl').textContent = quizMode ? `Bench: ${s.lensPosCm} cm` : `Bench: ${s.lensPosCm} cm (o = ${s.lensPosCm - 10} cm)`;
         document.getElementById('opScrLbl').textContent = quizMode ? `Bench: ${s.screenPosCm.toFixed(1)} cm` : `Bench: ${s.screenPosCm.toFixed(1)} cm (i = ${this.getMeasuredImageDist().toFixed(1)} cm)`;
       };
@@ -2333,89 +2026,57 @@
     update() {},
     draw(ctx, W, H) {
       ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
-      const bX = 45, bW = W - 90, bY = 300;
-      const cmToPx = cm => bX + (cm / 100) * bW;
-
-      ctx.fillStyle = '#cbd5e1'; ctx.fillRect(bX, bY, bW, 24);
-      ctx.strokeStyle = '#64748b'; ctx.strokeRect(bX, bY, bW, 24);
+      const bX = 45, bW = W - 90, bY = 300, cmToPx = cm => bX + (cm / 100) * bW;
+      ctx.fillStyle = '#cbd5e1'; ctx.fillRect(bX, bY, bW, 24); ctx.strokeStyle = '#64748b'; ctx.strokeRect(bX, bY, bW, 24);
       ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center';
       for (let cm = 0; cm <= 100; cm += 2) {
         const px = cmToPx(cm), maj = cm % 10 === 0;
         ctx.beginPath(); ctx.moveTo(px, bY); ctx.lineTo(px, bY + (maj ? 12 : 6)); ctx.stroke();
         if (maj) ctx.fillText(String(cm), px, bY + 21);
       }
-
-      const objX = cmToPx(this.state.objPosCm);
-      const optX = cmToPx(this.state.lensPosCm);
-      const scrX = cmToPx(this.state.screenPosCm);
-      const axisY = 175;
-
-      ctx.strokeStyle = 'rgba(148,163,184,0.4)'; ctx.setLineDash([5, 5]);
-      ctx.beginPath(); ctx.moveTo(bX, axisY); ctx.lineTo(bX + bW, axisY); ctx.stroke();
-      ctx.setLineDash([]);
-
+      const objX = cmToPx(this.state.objPosCm), optX = cmToPx(this.state.lensPosCm), scrX = cmToPx(this.state.screenPosCm), axisY = 175;
+      ctx.strokeStyle = 'rgba(148,163,184,0.4)'; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.moveTo(bX, axisY); ctx.lineTo(bX + bW, axisY); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(objX - 32, axisY, 15, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#475569'; ctx.fillRect(objX - 42, axisY + 15, 20, bY - axisY - 15);
       ctx.fillStyle = '#334155'; ctx.fillRect(objX - 5, axisY + 35, 10, bY - axisY - 35);
       ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(objX, axisY, 32, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(objX, axisY + 18); ctx.lineTo(objX, axisY - 18);
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(objX, axisY + 18); ctx.lineTo(objX, axisY - 18);
       ctx.moveTo(objX - 7, axisY - 10); ctx.lineTo(objX, axisY - 18); ctx.lineTo(objX + 7, axisY - 10); ctx.stroke();
 
-      const iExact = this.getExactImageDist();
-      const focusX = cmToPx(this.state.lensPosCm + iExact);
+      const iExact = this.getExactImageDist(), focusX = cmToPx(this.state.lensPosCm + iExact);
       ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)'; ctx.lineWidth = 1.6;
       for (const hy of [-26, 0, 26]) {
         ctx.beginPath(); ctx.moveTo(objX, axisY - 18); ctx.lineTo(optX, axisY + hy);
         ctx.lineTo(focusX, axisY + 18 * (iExact / (this.state.lensPosCm - 10))); ctx.stroke();
       }
-
-      ctx.fillStyle = '#64748b'; ctx.fillRect(optX - 10, bY - 10, 20, 12);
-      ctx.fillRect(optX - 4, axisY + 42, 8, bY - axisY - 50);
+      ctx.fillStyle = '#64748b'; ctx.fillRect(optX - 10, bY - 10, 20, 12); ctx.fillRect(optX - 4, axisY + 42, 8, bY - axisY - 50);
       ctx.fillStyle = 'rgba(56, 189, 248, 0.35)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.ellipse(optX, axisY, 10, 44, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
       ctx.fillStyle = '#475569'; ctx.fillRect(scrX - 8, bY - 10, 16, 12);
       ctx.fillStyle = '#f8fafc'; ctx.fillRect(scrX - 3, axisY - 46, 6, 92);
 
       ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('Object (10)', objX, axisY - 45);
-      ctx.fillText(`Lens (${this.state.lensPosCm})`, optX, axisY - 54);
-      ctx.fillText(`Screen (${this.state.screenPosCm.toFixed(1)})`, scrX, axisY - 54);
+      ctx.fillText('Object (10)', objX, axisY - 45); ctx.fillText(`Lens (${this.state.lensPosCm})`, optX, axisY - 54); ctx.fillText(`Screen (${this.state.screenPosCm.toFixed(1)})`, scrX, axisY - 54);
 
-      const iMeas = this.getMeasuredImageDist(), errCm = Math.abs(iMeas - iExact);
-      const blurPx = Math.min(14, errCm * 1.15);
-      const clarity = Math.max(0, Math.round(100 * Math.exp(-errCm / 3.5)));
-
+      const iMeas = this.getMeasuredImageDist(), errCm = Math.abs(iMeas - iExact), blurPx = Math.min(14, errCm * 1.15), clarity = Math.max(0, Math.round(100 * Math.exp(-errCm / 3.5)));
       const px = 45, py = 345, pw = 340, ph = 135;
-      ctx.fillStyle = '#1e293b'; ctx.fillRect(px, py, pw, ph);
-      ctx.strokeStyle = clarity > 92 ? '#22c55e' : '#38bdf8'; ctx.lineWidth = 2.5; ctx.strokeRect(px, py, pw, ph);
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(px, py, pw, ph); ctx.strokeStyle = clarity > 92 ? '#22c55e' : '#38bdf8'; ctx.lineWidth = 2.5; ctx.strokeRect(px, py, pw, ph);
       ctx.save(); ctx.beginPath(); ctx.rect(px + 14, py + 14, 110, 107); ctx.clip();
       ctx.fillStyle = '#111827'; ctx.fillRect(px + 14, py + 14, 110, 107);
       ctx.filter = `blur(${blurPx.toFixed(1)}px)`;
-      const mag = Math.min(1.6, Math.max(0.45, iExact / (this.state.lensPosCm - 10)));
-      const scx = px + 69, scy = py + 67;
+      const mag = Math.min(1.6, Math.max(0.45, iExact / (this.state.lensPosCm - 10))), scx = px + 69, scy = py + 67, ah = 24 * mag;
       ctx.fillStyle = 'rgba(254, 249, 195, 0.35)'; ctx.beginPath(); ctx.arc(scx, scy, 38 * mag, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 4;
-      const ah = 24 * mag;
-      ctx.beginPath(); ctx.moveTo(scx, scy - ah); ctx.lineTo(scx, scy + ah);
-      ctx.moveTo(scx - 9 * mag, scy + ah - 10 * mag); ctx.lineTo(scx, scy + ah); ctx.lineTo(scx + 9 * mag, scy + ah - 10 * mag);
-      ctx.stroke(); ctx.filter = 'none'; ctx.restore();
+      ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(scx, scy - ah); ctx.lineTo(scx, scy + ah);
+      ctx.moveTo(scx - 9 * mag, scy + ah - 10 * mag); ctx.lineTo(scx, scy + ah); ctx.lineTo(scx + 9 * mag, scy + ah - 10 * mag); ctx.stroke();
+      ctx.filter = 'none'; ctx.restore();
+      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left'; ctx.fillText('Screen View (صورة الحائل)', px + 138, py + 38);
+      ctx.fillStyle = clarity > 92 ? '#4ade80' : '#facc15'; ctx.fillText(quizMode ? 'Focus inverted arrow!' : `Sharpness: ${clarity}%`, px + 138, py + 68);
 
-      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left';
-      ctx.fillText('Screen View (صورة الحائل)', px + 138, py + 38);
-      ctx.fillStyle = clarity > 92 ? '#4ade80' : '#facc15';
-      ctx.fillText(quizMode ? 'Focus the inverted arrow!' : `Sharpness: ${clarity}%`, px + 138, py + 68);
-
-      ctx.fillStyle = '#1e293b'; ctx.fillRect(410, py, 365, ph);
-      ctx.strokeStyle = '#334155'; ctx.strokeRect(410, py, 365, ph);
-      ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 14px sans-serif';
-      ctx.fillText('Convex Lens Optical Bench', 426, py + 36);
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(410, py, 365, ph); ctx.strokeStyle = '#334155'; ctx.strokeRect(410, py, 365, ph);
+      ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 14px sans-serif'; ctx.fillText('Convex Lens Optical Bench', 426, py + 36);
       if (quizMode) {
-        ctx.fillStyle = '#facc15'; ctx.font = '13px sans-serif';
-        ctx.fillText(`Object = 10 cm | Lens = ${this.state.lensPosCm} | Screen = ${this.state.screenPosCm.toFixed(1)}`, 426, py + 70);
-        ctx.fillStyle = '#e2e8f0';
-        ctx.fillText('Calculate o and i yourself from the bench!', 426, py + 98);
+        ctx.fillStyle = '#facc15'; ctx.font = '13px sans-serif'; ctx.fillText(`Object = 10 | Lens = ${this.state.lensPosCm} | Screen = ${this.state.screenPosCm.toFixed(1)}`, 426, py + 70);
+        ctx.fillStyle = '#e2e8f0'; ctx.fillText('Calculate o and i yourself from the bench!', 426, py + 98);
       } else {
         ctx.fillStyle = '#f8fafc'; ctx.fillText(`o = ${this.state.lensPosCm - 10} cm`, 426, py + 68);
         ctx.fillStyle = '#4ade80'; ctx.fillText(`i = ${iMeas.toFixed(1)} cm`, 426, py + 96);
@@ -2433,57 +2094,153 @@
         <td><input type="number" step="0.1" data-col="i" data-row="${i}" value="${r.i}" placeholder="cm"></td>
         <td><input type="number" step="0.01" data-col="O" data-row="${i}" value="${r.O}" placeholder="100/o"></td>
         <td><input type="number" step="0.01" data-col="I" data-row="${i}" value="${r.I}" placeholder="100/i"></td></tr>`).join('');
-      document.getElementById('tableWrap').innerHTML = `
-        <table class="lab-table"><thead><tr>${headHTML}</tr></thead><tbody>${rowsHTML}</tbody></table>`;
-      document.querySelectorAll('#tableWrap input[data-row]').forEach(inp => {
-        inp.oninput = e => { this.state.rows[+e.target.dataset.row][e.target.dataset.col] = e.target.value; };
-      });
+      document.getElementById('tableWrap').innerHTML = `<table class="lab-table"><thead><tr>${headHTML}</tr></thead><tbody>${rowsHTML}</tbody></table>`;
+      document.querySelectorAll('#tableWrap input[data-row]').forEach(inp => { inp.oninput = e => { this.state.rows[+e.target.dataset.row][e.target.dataset.col] = e.target.value; }; });
     },
-    getStudentPoints() {
-      return this.state.rows.filter(r => r.O !== '' && r.I !== '' && !isNaN(+r.O) && !isNaN(+r.I))
-        .map(r => ({ x: +r.O, y: +r.I }));
-    },
+    getStudentPoints() { return this.state.rows.filter(r => r.O !== '' && r.I !== '' && !isNaN(+r.O) && !isNaN(+r.I)).map(r => ({ x: +r.O, y: +r.I })); },
     recordReading() {
-      const o = this.state.lensPosCm - this.state.objPosCm;
-      const row = this.state.rows.find(r => r.o === o);
-      if (!row) { alert(`اضبط العدسة لتكون o مطابقة للجدول (Lens = o + 10). حالياً o = ${o} cm`); return; }
+      const o = this.state.lensPosCm - this.state.objPosCm, row = this.state.rows.find(r => r.o === o);
+      if (!row) { alert(`اضبط العدسة ليكون o مطابقاً للجدول (Lens = o + 10). حالياً o = ${o} cm`); return; }
       row.i = +this.getMeasuredImageDist().toFixed(1); this.renderTable();
     },
     calcCols() {
-      this.state.rows.forEach(r => {
-        r.O = +(100 / r.o).toFixed(2);
-        if (r.i !== '' && !isNaN(+r.i) && +r.i > 0) r.I = +(100 / (+r.i)).toFixed(2);
-      });
+      this.state.rows.forEach(r => { r.O = +(100 / r.o).toFixed(2); if (r.i !== '' && !isNaN(+r.i) && +r.i > 0) r.I = +(100 / (+r.i)).toFixed(2); });
       this.renderTable();
     },
     getModelSolution() {
       const F = 100 / this.state.fTrue;
-      const pts = this.state.rows.map(r => {
-        const O = +(100 / r.o).toFixed(2);
-        return { x: O, y: +(F - O).toFixed(2) };
-      });
+      const pts = this.state.rows.map(r => { const O = +(100 / r.o).toFixed(2); return { x: O, y: +(F - O).toFixed(2) }; });
       return { pts, F1: F, F2: F, F, finalVal: this.state.fTrue, line: { m: -1, b: F } };
     },
     plot() {
       this.calcCols();
       const pts = this.getStudentPoints();
       if (pts.length < 2) { alert('سجّل قراءتين على الأقل!'); return; }
-      const { m, b } = fitLinear(pts);
-      const F1 = b, F2 = m !== 0 ? -b / m : b;
-      const F = (F1 + F2) / 2, fCalc = 100 / F;
-      drawLabGraph({
-        xLabel: 'O (m⁻¹)', yLabel: 'I (m⁻¹)',
-        xMin: 0, xMax: 9, xStep: 1, yMin: 0, yMax: 9, yStep: 1,
-        points: pts, line: { m, b }, intercepts: { f1: F1, f2: F2 }
-      });
-      document.getElementById('resultBox').innerHTML = `
-        <div class="ltr"><strong>F₁</strong> = ${F1.toFixed(2)} m⁻¹ | <strong>F₂</strong> = ${F2.toFixed(2)} m⁻¹ | <span class="formula-badge">F = ${F.toFixed(2)} m⁻¹</span></div>
-        <div class="ltr"><span class="formula-badge">f = 100 / F = ${fCalc.toFixed(2)} cm</span> (الحقيقي: ${this.state.fTrue.toFixed(1)} cm)</div>`;
+      const { m, b } = fitLinear(pts), F1 = b, F2 = m !== 0 ? -b / m : b, F = (F1 + F2) / 2, fCalc = 100 / F;
+      drawLabGraph({ xLabel: 'O (m⁻¹)', yLabel: 'I (m⁻¹)', xMin: 0, xMax: 9, xStep: 1, yMin: 0, yMax: 9, yStep: 1, points: pts, line: { m, b }, intercepts: { f1: F1, f2: F2 } });
+      document.getElementById('resultBox').innerHTML = `<div class="ltr"><strong>F₁</strong>=${F1.toFixed(2)} | <strong>F₂</strong>=${F2.toFixed(2)} | <span class="formula-badge">F=${F.toFixed(2)} m⁻¹</span> | <span class="formula-badge">f=${fCalc.toFixed(2)} cm</span> (الحقيقي: ${this.state.fTrue.toFixed(1)})</div>`;
     }
   };
 
   // =========================================================
-  // QUIZ MODE UI, HINTS & 20-MARK GRADER
+  // TAB 8: REVISION CHEAT SHEET GENERATOR
+  // =========================================================
+  function miniGraphSVG(type, yLbl, xLbl) {
+    if (type === 'none') {
+      return `<div style="text-align:center; padding:12px 6px; font-weight:700; color:#dc2626; border:1px dashed #cbd5e1; border-radius:6px;">No Graph<br><span style="font-size:0.72rem; color:#475569;">كل الدرجات على<br>التحويلات والقانون</span></div>`;
+    }
+    let line = '';
+    if (type === 'origin') {
+      line = `<line x1="22" y1="78" x2="96" y2="18" stroke="#1d4ed8" stroke-width="2.2"/>`;
+    } else if (type === 'neg_y') {
+      line = `<line x1="22" y1="90" x2="96" y2="14" stroke="#1d4ed8" stroke-width="2.2"/>
+              <text x="4" y="88" font-size="8" fill="#dc2626" font-weight="bold">-0.6</text>`;
+    } else if (type === 'intercepts') {
+      line = `<line x1="22" y1="22" x2="90" y2="78" stroke="#1d4ed8" stroke-width="2.2"/>
+              <circle cx="22" cy="22" r="2.8" fill="#dc2626"/><text x="26" y="24" font-size="8" fill="#dc2626" font-weight="bold">F₁</text>
+              <circle cx="90" cy="78" r="2.8" fill="#dc2626"/><text x="86" y="72" font-size="8" fill="#dc2626" font-weight="bold">F₂</text>`;
+    }
+    return `
+      <svg width="115" height="98" viewBox="0 0 115 98" style="background:#fff; border:1px solid #93c5fd; border-radius:4px; display:block; margin:0 auto;">
+        <line x1="22" y1="10" x2="22" y2="88" stroke="#dc2626" stroke-width="1.6"/>
+        <line x1="12" y1="78" x2="105" y2="78" stroke="#dc2626" stroke-width="1.6"/>
+        ${line}
+        <text x="25" y="12" font-size="8.5" fill="#0f172a" font-weight="bold">${yLbl}</text>
+        <text x="103" y="92" font-size="8.5" fill="#0f172a" text-anchor="end" font-weight="bold">${xLbl}</text>
+      </svg>`;
+  }
+
+  function renderSummarySheet() {
+    const rows = [
+      {
+        name: "1. Hooke's Law",
+        note: "صفر المؤشر عند 10 cm (ΔL = Reading - 10). الحامل=10g + وزنة=10g → 0.2N",
+        app: "Spring, Red Pointer, Ruler, Weights & Hook, Stand",
+        tbl: `<table class="mini-tbl"><tr><th>F (N)</th><th>ΔL (m)×10⁻²</th></tr><tr><td>0.2..1.0</td><td>Reading - 10</td></tr></table>`,
+        conv: "cm → m (×10⁻² عامل مشترك)",
+        svg: miniGraphSVG('origin', 'F (N)', 'ΔL (m)×10⁻²'),
+        law: `<span class="formula-badge">K = Slope (N/m)</span><br><small>Slope = (y₂-y₁) / [(x₂-x₁)×10⁻²]</small>`
+      },
+      {
+        name: "2. Archimedes",
+        note: "اقرأ Wₐ في الهواء أولاً، ثم اغمر الأرباع (25, 50, 75, 100) بعيد عن جدار البيكر",
+        app: "Dynamometer, 100 cm³ Mass, Beaker + Water, Lab Jack, Stand",
+        tbl: `<table class="mini-tbl"><tr><th>V (m³)×10⁻⁶</th><th>Ww (N)</th><th>Fb (N)</th></tr><tr><td>25,50,75,100</td><td>من الميزان</td><td>Wₐ - Ww</td></tr></table>`,
+        conv: "cm³ → m³ (×10⁻⁶ عامل مشترك)",
+        svg: miniGraphSVG('origin', 'Fb (N)', 'V (m³)×10⁻⁶'),
+        law: `<span class="formula-badge">Fb = Wₐ - Ww (N)</span><br><span class="formula-badge">ρg = Slope (N/m³)</span>`
+      },
+      {
+        name: "3. Simple Pendulum",
+        note: "التعليق عند 10 cm! (لو L=30 تنزل الكورة لـ 40). إزاحة صغيرة أقل من 10°",
+        app: "Stand, String, Bob, Wooden Ruler, Stopwatch",
+        tbl: `<table class="mini-tbl"><tr><th>L (m)×10⁻²</th><th>T₁₀ (sec)</th><th>T (sec)</th><th>T² (sec²)</th></tr><tr><td>30..80</td><td>10 دورات</td><td>T₁₀/10</td><td>T²</td></tr></table>`,
+        conv: "cm → m (×10⁻² عامل مشترك)",
+        svg: miniGraphSVG('origin', 'T² (sec²)', 'L (m)×10⁻²'),
+        law: `<span class="formula-badge">g = 4π² / Slope (m/sec²)</span><br><small>Slope unit: sec²/m</small>`
+      },
+      {
+        name: "4. Viscosity",
+        note: "تأكد x = 15 cm بالمسطرة، وقِس زمن النزول 4 مرات لتقليل الخطأ",
+        app: "Cylinder + Glycerin, Metal Balls, Ruler, Stopwatch",
+        tbl: `<table class="mini-tbl"><tr><th>t (sec)</th><th>v = x/t (m/sec)</th></tr><tr><td>4 trials</td><td>0.15 / t</td></tr></table>`,
+        conv: "cm→m (×10⁻²) | mm→m (×10⁻³) | gm/cm³→kg/m³ (×10³)",
+        svg: miniGraphSVG('none'),
+        law: `<span class="formula-badge">v̄ = Σv / 4 (m/sec)</span><br><span class="formula-badge">η = 2r²(ρs-ρl)g / 9v̄</span> <small>(N·sec/m²)</small>`
+      },
+      {
+        name: "5. Standing Waves",
+        note: "شغّل Output أخضر! رينج تقريبي: n=1 (~20s), n=2 (~40s), n=3 (~70s), n=4 (~90s)",
+        app: "Function Generator, Motor, String, Pulley + Weight, Stand",
+        tbl: `<table class="mini-tbl"><tr><th>n</th><th>f (Hz)</th></tr><tr><td>1, 2, 3, 4</td><td>من الجهاز</td></tr></table>`,
+        conv: "تأكد إن L بالمتر في القانون (100 cm → 1 m)",
+        svg: miniGraphSVG('origin', 'f (Hz)', 'n'),
+        law: `<span class="formula-badge">μ = T / (4·L²·Slope²)</span><br><small>Slope (Hz) | μ (kg/m)</small>`
+      },
+      {
+        name: "6. Speed of Sound",
+        note: "اسمع أعلى صوت عند كل تردد وقِس طول عمود الهواء من الصفر لفوق المياه",
+        app: "Function Generator, Speaker, 2 Tubes + Red Water, Ruler, Stand",
+        tbl: `<table class="mini-tbl"><tr><th>f (Hz)</th><th>L (m)×10⁻²</th><th>1/f (sec)×10⁻³</th></tr><tr><td>900..500</td><td>من المسطرة</td><td>آلة حاسبة</td></tr></table>`,
+        conv: "cm → m (×10⁻²) | 1/f بيطلع ×10⁻³",
+        svg: miniGraphSVG('neg_y', 'L (m)×10⁻²', '1/f (s)×10⁻³'),
+        law: `<span class="formula-badge">V = 4 × Slope (m/sec)</span><br><small>الخط لا يمر بالأصل → خد نقطتين للـ Slope!</small>`
+      },
+      {
+        name: "7. Convex Lens",
+        note: "الجسم عند 10 cm! (لو o=30 تحط العدسة عند 40). i = Screen - Lens",
+        app: "Optical Bench, Light Source, Object Arrow, Convex Lens, Screen",
+        tbl: `<table class="mini-tbl"><tr><th>o (cm)</th><th>i (cm)</th><th>O=100/o (m⁻¹)</th><th>I=100/i (m⁻¹)</th></tr><tr><td>30..50</td><td>أوضح صورة</td><td>آلة حاسبة</td><td>آلة حاسبة</td></tr></table>`,
+        conv: "الضرب في 100 يحول cm⁻¹ إلى m⁻¹ (Diopter)",
+        svg: miniGraphSVG('intercepts', 'I (m⁻¹)', 'O (m⁻¹)'),
+        law: `<span class="formula-badge">F = (F₁+F₂)/2 (m⁻¹)</span><br><span class="formula-badge">f = 100 / F (cm)</span>`
+      }
+    ];
+
+    document.getElementById('summaryTableBody').innerHTML = `
+      <thead>
+        <tr>
+          <th style="width:18%;">التجربة والملاحظة المهمة</th>
+          <th style="width:18%;">الأدوات (Apparatus)</th>
+          <th style="width:24%;">الجدول والتحويلات (Table & Conversions)</th>
+          <th style="width:16%;">الجراف (Graph)</th>
+          <th style="width:24%;">القوانين الحفظ والوحدات (Rules)</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows.map(r => `
+          <tr>
+            <td class="rtl"><div class="sum-exp-name ltr">${r.name}</div><div class="sum-note">${r.note}</div></td>
+            <td class="ltr" style="font-size:0.79rem;">${r.app}</td>
+            <td>${r.tbl}<div class="rtl" style="font-size:0.75rem; color:var(--muted); margin-top:4px;">${r.conv}</div></td>
+            <td>${r.svg}</td>
+            <td class="ltr" style="text-align:center; line-height:1.8;">${r.law}</td>
+          </tr>`).join('')}
+      </tbody>`;
+  }
+
+  // =========================================================
+  // QUIZ MODE UI, HINTS & STRICT 20-MARK GRADER
   // =========================================================
   const EXPERIMENTS = {
     hooke: expHooke, archimedes: expArchimedes, pendulum: expPendulum,
@@ -2491,58 +2248,38 @@
   };
 
   function setupQuizUI(exp) {
-    quizUserPoints = [];
-    quizUserLinePts = [];
-    quizDrawingLine = false;
+    quizUserPoints = []; quizUserLinePts = []; quizDrawingLine = false;
     document.getElementById('qDrawLineMode').textContent = '📏 ارسم خط مستقيم (اختر نقطتين)';
 
-    // Apparatus chips: correct items + 5 random distractors
-    const distractors = ALL_APPARATUS_POOL.filter(a => !exp.apparatus.includes(a))
-      .sort(() => Math.random() - 0.5).slice(0, 5);
+    const distractors = ALL_APPARATUS_POOL.filter(a => !exp.apparatus.includes(a)).sort(() => Math.random() - 0.5).slice(0, 5);
     const allChips = [...exp.apparatus, ...distractors].sort(() => Math.random() - 0.5);
-    document.getElementById('quizAppChips').innerHTML = allChips.map(name =>
-      `<span class="chip" data-app="${name}">${name}</span>`
-    ).join('');
-    document.querySelectorAll('#quizAppChips .chip').forEach(c => {
-      c.onclick = () => c.classList.toggle('selected');
-    });
+    document.getElementById('quizAppChips').innerHTML = allChips.map(name => `<span class="chip" data-app="${name}">${name}</span>`).join('');
+    document.querySelectorAll('#quizAppChips .chip').forEach(c => { c.onclick = () => c.classList.toggle('selected'); });
 
-    // Graph tools & Final formula inputs
     const m = exp.quizMeta;
     document.getElementById('quizGraphTools').style.display = m.noGraph ? 'none' : 'flex';
     document.getElementById('quizFinalBox').style.display = 'flex';
 
     if (!m.noGraph) {
-      document.getElementById('qYVar').value = ''; document.getElementById('qYUnit').value = '';
-      document.getElementById('qXVar').value = ''; document.getElementById('qXUnit').value = '';
-      document.getElementById('qXPow').value = '';
+      document.getElementById('qYVar').value = ''; document.getElementById('qYUnit').value = ''; document.getElementById('qYPow').value = '';
+      document.getElementById('qXVar').value = ''; document.getElementById('qXUnit').value = ''; document.getElementById('qXPow').value = '';
     }
 
     const ff = document.getElementById('quizFormulaFields');
     if (m.noGraph) {
-      ff.innerHTML = `
-        <div class="quiz-row">${m.finalName} = <input class="q-inp wide" id="qFinalVal" placeholder="value">
-        Unit: <input class="q-inp" id="qFinalUnit" placeholder="unit"></div>`;
+      ff.innerHTML = `<div class="quiz-row">${m.finalName} = <input class="q-inp wide" id="qFinalVal" placeholder="value"> Unit: <input class="q-inp" id="qFinalUnit" placeholder="e.g. N·sec/m²"></div>`;
     } else if (m.isOptics) {
       ff.innerHTML = `
-        <div class="quiz-row">F₁ = <input class="q-inp" id="qF1" placeholder="Y-int"> |
-          F₂ = <input class="q-inp" id="qF2" placeholder="X-int"> |
-          F = <input class="q-inp" id="qOptF" placeholder="(F1+F2)/2"> m⁻¹</div>
-        <div class="quiz-row">${m.finalName} = <input class="q-inp wide" id="qFinalVal" placeholder="cm">
-          Unit: <input class="q-inp" id="qFinalUnit" placeholder="unit"></div>`;
+        <div class="quiz-row">F₁ = <input class="q-inp" id="qF1" placeholder="Y-int"> | F₂ = <input class="q-inp" id="qF2" placeholder="X-int"> | F = <input class="q-inp" id="qOptF" placeholder="(F1+F2)/2"> Unit: <input class="q-inp sm" id="qOptFUnit" placeholder="m⁻¹"></div>
+        <div class="quiz-row">${m.finalName} = <input class="q-inp wide" id="qFinalVal" placeholder="value"> Unit: <input class="q-inp" id="qFinalUnit" placeholder="unit"></div>`;
     } else {
       ff.innerHTML = `
-        <div class="quiz-row">Slope = <input class="q-inp wide" id="qSlopeVal" placeholder="value">
-          Unit: <input class="q-inp" id="qSlopeUnit" placeholder="unit"></div>
-        <div class="quiz-row">${m.finalName} = <input class="q-inp wide" id="qFinalVal" placeholder="value">
-          Unit: <input class="q-inp" id="qFinalUnit" placeholder="unit"></div>`;
+        <div class="quiz-row">Slope = <input class="q-inp wide" id="qSlopeVal" placeholder="value"> Unit: <input class="q-inp" id="qSlopeUnit" placeholder="unit"></div>
+        <div class="quiz-row">${m.finalName} = <input class="q-inp wide" id="qFinalVal" placeholder="value"> Unit: <input class="q-inp" id="qFinalUnit" placeholder="unit"></div>`;
     }
   }
 
-  document.getElementById('qUndoPt').onclick = () => {
-    quizUserPoints.pop();
-    if (activeGraphCfg) drawLabGraph(activeGraphCfg);
-  };
+  document.getElementById('qUndoPt').onclick = () => { quizUserPoints.pop(); if (activeGraphCfg) drawLabGraph(activeGraphCfg); };
   document.getElementById('qClearPts').onclick = () => {
     quizUserPoints = []; quizUserLinePts = []; quizDrawingLine = false;
     document.getElementById('qDrawLineMode').textContent = '📏 ارسم خط مستقيم (اختر نقطتين)';
@@ -2551,9 +2288,7 @@
   document.getElementById('qDrawLineMode').onclick = () => {
     quizDrawingLine = !quizDrawingLine;
     if (quizDrawingLine) quizUserLinePts = [];
-    document.getElementById('qDrawLineMode').textContent = quizDrawingLine
-      ? '🎯 اختر نقطتين على الجراف الآن...'
-      : '📏 ارسم خط مستقيم (اختر نقطتين)';
+    document.getElementById('qDrawLineMode').textContent = quizDrawingLine ? '🎯 اختر نقطتين على الجراف الآن...' : '📏 ارسم خط مستقيم (اختر نقطتين)';
   };
 
   document.getElementById('btnQuizHint').onclick = () => {
@@ -2564,114 +2299,182 @@
   };
 
   document.getElementById('btnGradeQuiz').onclick = () => {
-    const exp = EXPERIMENTS[currentExpId];
-    const m = exp.quizMeta;
-    const sol = exp.getModelSolution();
+    const exp = EXPERIMENTS[currentExpId], m = exp.quizMeta, sol = exp.getModelSolution();
     let score = 0;
     const notes = [];
 
-    // 1) Apparatus (3 marks)
+    // 1) Apparatus (2 marks)
     const selected = [...document.querySelectorAll('#quizAppChips .chip.selected')].map(c => c.dataset.app);
     const correctPicked = selected.filter(a => exp.apparatus.includes(a)).length;
     const wrongPicked = selected.filter(a => !exp.apparatus.includes(a)).length;
-    const appScore = Math.max(0, Math.round(((correctPicked - wrongPicked * 0.5) / exp.apparatus.length) * 3));
+    const appScore = Math.max(0, Math.round(((correctPicked - wrongPicked * 0.5) / exp.apparatus.length) * 2));
     score += appScore;
-    notes.push(`<li><strong>الأدوات (Apparatus):</strong> ${appScore}/3 (الصحيح: ${exp.apparatus.join(', ')})</li>`);
+    notes.push(`<li><strong>1. الأدوات (Apparatus):</strong> ${appScore}/2 ${appScore < 2 ? `(الصحيح: ${exp.apparatus.join(', ')})` : '✓'}</li>`);
 
-    // 2) Table Units (3 marks)
-    const unitInps = [...document.querySelectorAll('#tableWrap input[id^="qTH"]')].map(i => i.value.trim());
-    const filledUnits = unitInps.filter(v => v.length > 0).length;
-    const unitScore = unitInps.length ? Math.round((filledUnits / unitInps.length) * 3) : 3;
+    // 2) STRICT Table Units & Factors Check (3 marks)
+    const hdrResults = m.tableHeaderChecks.map(ch => {
+      const val = document.getElementById(ch.id)?.value || '';
+      const ok = matchUnit(val, ch.acc);
+      return { ok, label: ch.label, got: val };
+    });
+    const hdrOkCount = hdrResults.filter(r => r.ok).length;
+    const unitScore = Math.round((hdrOkCount / m.tableHeaderChecks.length) * 3);
     score += unitScore;
-    notes.push(`<li><strong>وحدات الجدول والتحويلات:</strong> ${unitScore}/3</li>`);
+    const badHdrs = hdrResults.filter(r => !r.ok).map(r => `${r.label} [كتبت: "${r.got || 'فاضي'}"]`).join(' | ');
+    notes.push(`<li><strong>2. وحدات الجدول:</strong> ${unitScore}/3 ${badHdrs ? `<br><small style="color:var(--danger);">خطأ في: ${badHdrs}</small>` : '✓'}</li>`);
 
     if (m.noGraph) {
-      // Viscosity grading (14 marks across conversions + v + eta)
-      const xVal = parseFloat(document.getElementById('qVsX')?.value);
-      const rVal = parseFloat(document.getElementById('qVsR')?.value);
-      const rsVal = parseFloat(document.getElementById('qVsRhoS')?.value);
-      const rlVal = parseFloat(document.getElementById('qVsRhoL')?.value);
+      // Viscosity: Trials accuracy (3) + Conversions (6) + vAvg & Eta & Unit (6)
+      const trueT = sol.trueTime;
+      const enteredTs = exp.state.rows.map(r => parseFloat(r.t)).filter(v => !isNaN(v));
+      const goodTs = enteredTs.filter(t => Math.abs(t - trueT) / trueT < 0.12).length;
+      const trialScore = Math.min(3, Math.round((goodTs / 3) * 3));
+      score += trialScore;
+      notes.push(`<li><strong>3. قراءات التجربة (t):</strong> ${trialScore}/3 (الزمن الفعلي للنزول ≈ ${trueT.toFixed(2)} sec)</li>`);
+
+      const xVal = parseSci(document.getElementById('qVsX')?.value);
+      const rVal = parseSci(document.getElementById('qVsR')?.value);
+      const rsVal = parseSci(document.getElementById('qVsRhoS')?.value);
+      const rlVal = parseSci(document.getElementById('qVsRhoL')?.value);
       let convPts = 0;
-      if (Math.abs(xVal - 0.15) < 0.01) convPts += 1.5;
-      if (Math.abs(rVal - 0.00125) < 0.0002) convPts += 1.5;
+      if (Math.abs(xVal - 0.15) < 0.005) convPts += 1.5;
+      if (Math.abs(rVal - 0.00125) < 0.0001) convPts += 1.5;
       if (Math.abs(rsVal - 7800) < 50) convPts += 1.5;
       if (Math.abs(rlVal - 1620) < 50) convPts += 1.5;
       score += Math.round(convPts);
-      notes.push(`<li><strong>التحويلات الثلاثة:</strong> ${Math.round(convPts)}/6 (x=0.15m, r=1.25×10⁻³m, ρs=7800, ρl=1620)</li>`);
+      notes.push(`<li><strong>4. التحويلات الثلاثة:</strong> ${Math.round(convPts)}/6 (x=0.15m, r=1.25×10⁻³m, ρs=7800, ρl=1620)</li>`);
 
-      const fVal = parseFloat(document.getElementById('qFinalVal')?.value);
-      const fUnit = (document.getElementById('qFinalUnit')?.value || '').trim();
-      const errEta = !isNaN(fVal) ? Math.abs(fVal - sol.finalVal) / sol.finalVal : 1;
-      const etaPts = errEta < 0.1 ? 6 : errEta < 0.2 ? 3 : 0;
-      const uPts = fUnit.length > 0 ? 2 : 0;
-      score += etaPts + uPts;
-      notes.push(`<li><strong>النتيجة النهائية η والوحدة:</strong> ${etaPts + uPts}/8 (إجابتك: ${isNaN(fVal) ? '—' : fVal} ${fUnit} | الصحيح: ${sol.finalVal.toFixed(3)} N·sec/m²)</li>`);
+      const vAvgUser = parseFloat(document.getElementById('qVsVavg')?.value);
+      const vTrueMs = 0.15 / trueT;
+      const vScore = (!isNaN(vAvgUser) && Math.abs(vAvgUser - vTrueMs) / vTrueMs < 0.12) ? 2 : 0;
+      const fVal = parseSci(document.getElementById('qFinalVal')?.value);
+      const fUnit = document.getElementById('qFinalUnit')?.value || '';
+      const etaPts = (!isNaN(fVal) && Math.abs(fVal - sol.finalVal) / sol.finalVal < 0.12) ? 2 : 0;
+      const uOk = matchUnit(fUnit, m.finalUnits);
+      const uPts = uOk ? 2 : 0;
+      score += vScore + etaPts + uPts;
+      notes.push(`<li><strong>5. v̄ و η والوحدة:</strong> ${vScore + etaPts + uPts}/6 (v̄≈${vTrueMs.toFixed(4)} | η≈${sol.finalVal.toFixed(3)} ${m.finalUnits[0]} ${!uOk ? `— <span style="color:var(--danger);">وحدتك "${fUnit || 'فاضية'}" غلط!</span>` : '✓'})</li>`);
     } else {
-      // 3) Graph Axes + Hand-Plotted Points + Line (6 marks)
-      const yOk = document.getElementById('qYVar').value.trim().length > 0 && document.getElementById('qYUnit').value.trim().length > 0;
-      const xOk = document.getElementById('qXVar').value.trim().length > 0;
+      // 3) Table Data Accuracy vs Apparatus True Physics (3 marks)
+      const stuPts = exp.getStudentPoints();
+      let goodDataPts = 0;
+      for (const mp of sol.pts) {
+        const match = stuPts.find(sp => Math.abs(sp.x - mp.x) <= Math.max(0.4, Math.abs(mp.x) * 0.12) && Math.abs(sp.y - mp.y) <= Math.max(0.15, Math.abs(mp.y) * 0.12));
+        if (match) goodDataPts++;
+      }
+      const dataScore = Math.min(3, Math.round((goodDataPts / Math.max(2, sol.pts.length - 1)) * 3));
+      score += dataScore;
+      notes.push(`<li><strong>3. دقة قراءات الجدول:</strong> ${dataScore}/3 (${goodDataPts}/${sol.pts.length} قراءة مطابقة للجهاز)</li>`);
+
+      // 4) Graph Axes (STRICT!) + Plotted Points Match + Hand Line (6 marks)
+      const yV = document.getElementById('qYVar').value.trim();
+      const yU = document.getElementById('qYUnit').value.trim();
+      const yP = (document.getElementById('qYPow').value.trim() || '0');
+      const xV = document.getElementById('qXVar').value.trim();
+      const xU = document.getElementById('qXUnit').value.trim();
+      const xP = (document.getElementById('qXPow').value.trim() || '0');
+
+      const yOk = m.yVars.some(v => v.toLowerCase() === yV.toLowerCase()) && matchUnit(yU, m.yUnits) && yP === m.yPow;
+      const xOk = m.xVars.some(v => v.toLowerCase() === xV.toLowerCase()) && (m.xUnits.includes('none') ? (xU === '' || matchUnit(xU, m.xUnits)) : matchUnit(xU, m.xUnits)) && xP === m.xPow;
       const axesPts = (yOk ? 1 : 0) + (xOk ? 1 : 0);
-      const ptsPts = quizUserPoints.length >= Math.min(3, sol.pts.length) ? 2 : quizUserPoints.length >= 1 ? 1 : 0;
-      const linePts = quizUserLinePts.length === 2 ? 2 : 0;
+
+      // Check how many plotted blue dots match the student's table (or model points)
+      const tolX = (m.graphCfg.xMax - m.graphCfg.xMin) * 0.06;
+      const tolY = (m.graphCfg.yMax - m.graphCfg.yMin) * 0.06;
+      let matchedPlots = 0;
+      const refPts = stuPts.length >= 2 ? stuPts : sol.pts;
+      for (const rp of refPts) {
+        if (quizUserPoints.some(up => Math.abs(up.x - rp.x) <= tolX && Math.abs(up.y - rp.y) <= tolY)) matchedPlots++;
+      }
+      const ptsPts = refPts.length > 0 ? Math.min(2, Math.round((matchedPlots / Math.min(3, refPts.length)) * 2)) : 0;
+
+      // Check hand-drawn line closeness to model line
+      let linePts = 0;
+      if (quizUserLinePts.length === 2) {
+        const [p1, p2] = quizUserLinePts;
+        if (Math.abs(p2.x - p1.x) > 1e-4) {
+          const um = (p2.y - p1.y) / (p2.x - p1.x), ub = p1.y - um * p1.x;
+          const midX = (m.graphCfg.xMin + m.graphCfg.xMax) / 2;
+          const errY = Math.abs((um * midX + ub) - (sol.line.m * midX + sol.line.b));
+          linePts = errY < (m.graphCfg.yMax - m.graphCfg.yMin) * 0.14 ? 2 : 1;
+        }
+      }
       const gScore = axesPts + ptsPts + linePts;
       score += gScore;
-      notes.push(`<li><strong>الرسم البياني بإيدك (محاور + نقط + خط):</strong> ${gScore}/6</li>`);
+      notes.push(`<li><strong>4. الرسم البياني بإيدك:</strong> ${gScore}/6
+        (محاور: ${axesPts}/2 ${!yOk || !xOk ? `[الصحيح: Y=${m.yVars[0]}(${m.yUnits[0]}), X=${m.xVars[0]}(${m.xUnits[0]})${m.xPow !== '0' ? '×10^' + m.xPow : ''}]` : '✓'} |
+        نقط: ${ptsPts}/2 | خط: ${linePts}/2)</li>`);
 
-      // 4) Slope / Intercepts (4 marks)
+      // 5) Slope / Optics F + STRICT Unit (3 marks)
       let slpScore = 0;
       if (m.isOptics) {
         const optF = parseFloat(document.getElementById('qOptF')?.value);
-        if (!isNaN(optF) && Math.abs(optF - sol.F) / sol.F < 0.12) slpScore = 4;
-        else if (!isNaN(optF)) slpScore = 2;
-        notes.push(`<li><strong>نقط التقاطع و F:</strong> ${slpScore}/4 (الصحيح F ≈ ${sol.F.toFixed(2)} m⁻¹)</li>`);
+        const optFU = document.getElementById('qOptFUnit')?.value || '';
+        const valOk = !isNaN(optF) && Math.abs(optF - sol.F) / sol.F < 0.12;
+        const uOk = matchUnit(optFU, ['m⁻¹', 'm^-1', 'D']);
+        if (valOk) slpScore += 2;
+        if (uOk) slpScore += 1;
+        notes.push(`<li><strong>5. قوة العدسة F والوحدة:</strong> ${slpScore}/3 (الصحيح: F≈${sol.F.toFixed(2)} m⁻¹ ${!uOk ? `— وحدتك "${optFU || 'فاضية'}" غلط!` : '✓'})</li>`);
       } else {
-        const slpVal = parseFloat(document.getElementById('qSlopeVal')?.value);
-        const slpUnit = (document.getElementById('qSlopeUnit')?.value || '').trim();
-        if (!isNaN(slpVal) && Math.abs(slpVal - sol.slope) / sol.slope < 0.12) slpScore += 3;
-        if (slpUnit.length > 0) slpScore += 1;
-        notes.push(`<li><strong>الـ Slope والوحدة:</strong> ${slpScore}/4 (الصحيح ≈ ${sol.slope.toExponential ? (sol.slope < 0.01 ? sol.slope.toExponential(2) : sol.slope.toFixed(2)) : sol.slope} ${m.slopeUnit})</li>`);
+        const slpVal = parseSci(document.getElementById('qSlopeVal')?.value);
+        const slpUnit = document.getElementById('qSlopeUnit')?.value || '';
+        const valOk = !isNaN(slpVal) && Math.abs(slpVal - sol.slope) / sol.slope < 0.12;
+        const uOk = matchUnit(slpUnit, m.slopeUnits);
+        if (valOk) slpScore += 2;
+        if (uOk) slpScore += 1;
+        const slpStr = sol.slope < 0.01 ? sol.slope.toExponential(2) : sol.slope.toFixed(2);
+        notes.push(`<li><strong>5. الـ Slope والوحدة:</strong> ${slpScore}/3 (الصحيح: ≈${slpStr} ${m.slopeUnits[0]} ${!uOk ? `— <span style="color:var(--danger);">وحدتك "${slpUnit || 'فاضية'}" غلط!</span>` : '✓'})</li>`);
       }
       score += slpScore;
 
-      // 5) Final Answer & Unit (4 marks)
-      const fVal = parseFloat(document.getElementById('qFinalVal')?.value);
-      const fUnit = (document.getElementById('qFinalUnit')?.value || '').trim();
-      let finScore = 0;
-      if (!isNaN(fVal) && Math.abs(fVal - sol.finalVal) / sol.finalVal < 0.12) finScore += 3;
-      if (fUnit.length > 0) finScore += 1;
+      // 6) Final Answer & STRICT Unit (3 marks)
+      const fVal = parseSci(document.getElementById('qFinalVal')?.value);
+      const fUnit = document.getElementById('qFinalUnit')?.value || '';
+      const fValOk = !isNaN(fVal) && Math.abs(fVal - sol.finalVal) / sol.finalVal < 0.12;
+      const fUnitOk = matchUnit(fUnit, m.finalUnits);
+      const finScore = (fValOk ? 2 : 0) + (fUnitOk ? 1 : 0);
       score += finScore;
       const modelStr = sol.finalVal < 0.01 ? sol.finalVal.toExponential(3) : sol.finalVal.toFixed(2);
-      notes.push(`<li><strong>القانون النهائي (${m.finalName}) والوحدة:</strong> ${finScore}/4 (الصحيح ≈ ${modelStr} ${m.finalUnit})</li>`);
+      notes.push(`<li><strong>6. النتيجة النهائية (${m.finalName}) والوحدة:</strong> ${finScore}/3
+        (الصحيح: ≈${modelStr} ${m.finalUnits[0]} ${!fUnitOk ? `— <span style="color:var(--danger);">وحدتك "${fUnit || 'فاضية'}" غلط!</span>` : '✓'})</li>`);
 
-      // Overlay model solution line in green on graph!
       if (activeGraphCfg) {
         drawLabGraph({
           ...activeGraphCfg,
-          xLabel: `${m.xVar} (${m.xUnit})${m.xPow !== '0' ? ' × 10^' + m.xPow : ''}`,
-          yLabel: `${m.yVar} (${m.yUnit})${m.yPow ? ' × 10^' + m.yPow : ''}`,
-          points: sol.pts,
-          line: sol.line,
-          lineColor: '#16a34a'
+          xLabel: `${m.xVars[0]} (${m.xUnits[0] === 'none' ? '' : m.xUnits[0]})${m.xPow !== '0' ? ' × 10^' + m.xPow : ''}`,
+          yLabel: `${m.yVars[0]} (${m.yUnits[0]})${m.yPow !== '0' ? ' × 10^' + m.yPow : ''}`,
+          points: sol.pts, line: sol.line, lineColor: '#16a34a'
         });
       }
     }
 
     document.getElementById('resultBox').innerHTML = `
-      <div style="font-size:1.05rem; font-weight:800; color:${score >= 15 ? 'var(--accent2)' : 'var(--warn)'};">
+      <div style="font-size:1.08rem; font-weight:800; color:${score >= 15 ? 'var(--accent2)' : 'var(--warn)'};">
         🎓 درجتك في الامتحان: ${score} / 20
       </div>
-      <ul style="margin-top:6px; padding-right:18px; line-height:1.6;">${notes.join('')}</ul>
-      <div style="margin-top:6px; font-size:0.78rem; color:var(--muted);">* الخط الأخضر على الجراف يوضح الحل النموذجي مقارنة برسمك الأزرق.</div>`;
+      <ul style="margin-top:6px; padding-right:18px; line-height:1.65;">${notes.join('')}</ul>
+      <div style="margin-top:6px; font-size:0.78rem; color:var(--muted);">* في الرسم البياني: الأزرق رسمك، والأخضر الحل النموذجي.</div>`;
   };
 
   // =========================================================
-  // MAIN CONTROLLER
+  // NAVIGATION & MAIN LOOP
   // =========================================================
   function selectExperiment(id) {
     stopSoundTone();
     currentExpId = id;
-    const exp = EXPERIMENTS[id];
     document.querySelectorAll('.exp-tab').forEach(t => t.classList.toggle('active', t.dataset.exp === id));
+
+    if (id === 'summary') {
+      document.getElementById('labMain').style.display = 'none';
+      document.getElementById('summarySheet').style.display = 'flex';
+      renderSummarySheet();
+      return;
+    }
+
+    document.getElementById('summarySheet').style.display = 'none';
+    document.getElementById('labMain').style.display = 'grid';
+
+    const exp = EXPERIMENTS[id];
     document.getElementById('expTitle').textContent = exp.title;
     document.getElementById('expSubAr').textContent = exp.subAr;
     document.getElementById('apparatusList').innerHTML = exp.apparatus.map(a => `<li>${a}</li>`).join('');
@@ -2681,11 +2484,12 @@
     document.getElementById('quizApparatusBox').style.display = quizMode ? 'flex' : 'none';
     document.getElementById('practiceActionBtns').style.display = quizMode ? 'none' : 'flex';
     document.getElementById('quizActionBtns').style.display = quizMode ? 'flex' : 'none';
+    document.getElementById('unitToolbar').style.display = quizMode ? 'flex' : 'none';
 
     if (quizMode) {
       exp.randomize();
       setupQuizUI(exp);
-      document.getElementById('resultBox').innerHTML = 'أجب على الأدوات والجدول والوحدات والرسم بإيدك، ثم اضغط <strong>"✅ صحح الامتحان"</strong>.';
+      document.getElementById('resultBox').innerHTML = 'أجب على الأدوات والجدول والوحدات (استخدم أزرار الأسس فوق) وارسم بإيدك، ثم اضغط <strong>"✅ صحح الامتحان"</strong>.';
     } else {
       document.getElementById('quizGraphTools').style.display = 'none';
       document.getElementById('quizFinalBox').style.display = 'none';
@@ -2699,30 +2503,27 @@
     if (btn) selectExperiment(btn.dataset.exp);
   });
 
-  document.getElementById('btnRecord').onclick = () => EXPERIMENTS[currentExpId].recordReading();
-  document.getElementById('btnCalcCols').onclick = () => EXPERIMENTS[currentExpId].calcCols();
-  document.getElementById('btnPlot').onclick = () => EXPERIMENTS[currentExpId].plot();
+  document.getElementById('btnRecord').onclick = () => EXPERIMENTS[currentExpId]?.recordReading();
+  document.getElementById('btnCalcCols').onclick = () => EXPERIMENTS[currentExpId]?.calcCols();
+  document.getElementById('btnPlot').onclick = () => EXPERIMENTS[currentExpId]?.plot();
   document.getElementById('btnResetExp').onclick = () => {
+    if (currentExpId === 'summary') return;
     EXPERIMENTS[currentExpId].reset();
     if (quizMode) setupQuizUI(EXPERIMENTS[currentExpId]);
   };
 
   document.getElementById('btnToggleQuiz').onclick = () => {
     quizMode = !quizMode;
-    const badge = document.getElementById('modeBadge');
-    const btn = document.getElementById('btnToggleQuiz');
+    const badge = document.getElementById('modeBadge'), btn = document.getElementById('btnToggleQuiz');
     if (quizMode) {
-      badge.className = 'status-pill quiz';
-      badge.textContent = '📝 Quiz Mode (وضع الامتحان)';
-      btn.textContent = '🎓 الرجوع لـ Practice Mode';
-      btn.className = 'btn warn';
+      badge.className = 'status-pill quiz'; badge.textContent = '📝 Quiz Mode (وضع الامتحان)';
+      btn.textContent = '🎓 الرجوع لـ Practice Mode'; btn.className = 'btn warn';
     } else {
-      badge.className = 'status-pill practice';
-      badge.textContent = 'Practice Mode (وضع التدريب)';
-      btn.textContent = '📝 الدخول لـ Quiz Mode (امتحان)';
-      btn.className = 'btn primary';
+      badge.className = 'status-pill practice'; badge.textContent = 'Practice Mode (وضع التدريب)';
+      btn.textContent = '📝 الدخول لـ Quiz Mode (امتحان)'; btn.className = 'btn primary';
     }
-    selectExperiment(currentExpId);
+    if (currentExpId === 'summary') selectExperiment('hooke');
+    else selectExperiment(currentExpId);
   };
 
   document.getElementById('btnTheme').onclick = () => {
@@ -2733,9 +2534,11 @@
   function tick(now) {
     const dt = Math.min(0.05, (now - lastTime) / 1000);
     lastTime = now;
-    const exp = EXPERIMENTS[currentExpId];
-    exp.update(dt);
-    exp.draw(sctx, simCanvas.width, simCanvas.height);
+    if (currentExpId !== 'summary') {
+      const exp = EXPERIMENTS[currentExpId];
+      exp.update(dt);
+      exp.draw(sctx, simCanvas.width, simCanvas.height);
+    }
     requestAnimationFrame(tick);
   }
 
