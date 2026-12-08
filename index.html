@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Math 101 — Quiz 2 Master Guide (Pro Light)</title>
+<title>Math 101 — Quiz 2 Master Guide (Complete 50-Q Edition)</title>
 <style>
   :root {
     --bg: #f3f6fb;
@@ -30,7 +30,7 @@
     font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
     background: var(--bg);
     color: var(--text);
-    line-height: 1.75;
+    line-height: 1.8;
   }
 
   /* Textbook Math Formatting */
@@ -39,7 +39,7 @@
     unicode-bidi: isolate;
     display: inline-block;
     font-family: "Cambria Math", "Times New Roman", Georgia, serif;
-    font-size: 1.04em;
+    font-size: 1.05em;
     vertical-align: middle;
   }
   .lim {
@@ -51,7 +51,7 @@
     margin: 0 4px;
   }
   .lim-w { font-size: 0.98em; font-weight: 600; }
-  .lim-s { font-size: 0.68em; margin-top: 1px; color: inherit; }
+  .lim-s { font-size: 0.68em; margin-top: 1px; }
   .frac {
     display: inline-flex;
     flex-direction: column;
@@ -67,16 +67,11 @@
   .sq { display: inline-flex; align-items: stretch; vertical-align: middle; }
   .sq-v { font-size: 1.05em; line-height: 1; padding-right: 1px; }
   .sq-in { border-top: 1.4px solid currentColor; padding: 1px 3px 0; line-height: 1.15; }
-  .pw {
-    display: inline-flex;
-    align-items: center;
-    vertical-align: middle;
-    margin: 2px 4px;
-  }
+  .pw { display: inline-flex; align-items: center; vertical-align: middle; margin: 2px 4px; }
   .pw-brace { font-size: 2.2em; line-height: 0.9; font-weight: 300; margin-right: 3px; }
   .pw-rows { display: flex; flex-direction: column; text-align: left; font-size: 0.92em; line-height: 1.45; }
 
-  code, .key {
+  code {
     direction: ltr;
     unicode-bidi: isolate;
     display: inline-block;
@@ -100,126 +95,56 @@
     box-shadow: 0 2px 10px rgba(15,23,42,0.05);
   }
   .container { max-width: 1080px; margin: 0 auto; padding: 0 12px; }
-  .top-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    justify-content: space-between;
-  }
+  .top-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
   h1 { margin: 0; font-size: clamp(1.08rem, 2.2vw, 1.5rem); }
   h1 span { color: var(--blue); }
   .badges { display: flex; flex-wrap: wrap; gap: 6px; }
   .badge {
-    font-size: 0.78rem;
-    padding: 3px 10px;
-    border-radius: 999px;
-    background: var(--soft);
-    border: 1px solid var(--border);
-    color: var(--muted);
-    font-weight: 700;
+    font-size: 0.78rem; padding: 3px 10px; border-radius: 999px;
+    background: var(--soft); border: 1px solid var(--border); color: var(--muted); font-weight: 700;
   }
   .badge.warn { background: var(--amber-soft); border-color: #fcd34d; color: var(--amber); }
 
-  .tabs {
-    display: flex;
-    gap: 6px;
-    margin-top: 10px;
-    overflow-x: auto;
-    padding-bottom: 2px;
-  }
+  .tabs { display: flex; gap: 6px; margin-top: 10px; overflow-x: auto; padding-bottom: 2px; }
   .tab-btn {
-    border: 1px solid var(--border);
-    background: var(--soft);
-    color: var(--muted);
-    padding: 8px 14px;
-    border-radius: 10px;
-    cursor: pointer;
-    font-size: 0.89rem;
-    font-weight: 700;
-    white-space: nowrap;
+    border: 1px solid var(--border); background: var(--soft); color: var(--muted);
+    padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: 0.89rem; font-weight: 700; white-space: nowrap;
   }
   .tab-btn:hover { border-color: var(--blue); color: var(--blue); }
-  .tab-btn.active {
-    background: var(--blue);
-    color: #fff;
-    border-color: var(--blue);
-    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
-  }
+  .tab-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25); }
 
   main { padding: 18px 0 60px; }
   .panel { display: none; }
   .panel.active { display: block; }
 
-  .grid-2 {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 14px;
-  }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
   .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 18px;
-    box-shadow: var(--shadow);
-    margin-bottom: 16px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 18px; box-shadow: var(--shadow); margin-bottom: 16px;
   }
   .card h2 {
-    margin: 0 0 12px;
-    font-size: 1.15rem;
-    padding-bottom: 8px;
-    border-bottom: 1.5px solid var(--border);
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
+    margin: 0 0 12px; font-size: 1.15rem; padding-bottom: 8px; border-bottom: 1.5px solid var(--border);
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
   }
   .card h3 { margin: 12px 0 6px; font-size: 0.99rem; color: var(--blue); }
 
   .alert {
-    padding: 11px 14px;
-    border-radius: 12px;
-    margin: 10px 0;
-    border-right: 4px solid;
-    font-size: 0.93rem;
+    padding: 11px 14px; border-radius: 12px; margin: 10px 0; border-right: 4px solid; font-size: 0.93rem;
   }
   .alert.warn { background: var(--amber-soft); border-color: #f59e0b; color: #78350f; }
   .alert.info { background: var(--blue-soft); border-color: var(--blue); color: #1e3a8a; }
   .alert.good { background: var(--green-soft); border-color: var(--green); color: #065f46; }
 
-  .ex-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 10px;
-    margin-top: 10px;
-  }
+  .ex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 10px; margin-top: 10px; }
   .ex-box {
-    background: var(--soft);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px;
-    font-size: 0.92rem;
+    background: var(--soft); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 0.92rem;
   }
-  .ex-box.trick {
-    background: #fffdf5;
-    border-color: #fde68a;
-  }
-  .ex-title {
-    font-weight: 800;
-    font-size: 0.85rem;
-    margin-bottom: 6px;
-    display: block;
-  }
+  .ex-box.trick { background: #fffdf5; border-color: #fde68a; }
+  .ex-title { font-weight: 800; font-size: 0.87rem; margin-bottom: 6px; display: block; }
 
   .formula-box {
-    background: var(--soft);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 12px;
-    margin: 8px 0;
-    text-align: center;
-    font-size: 1.03rem;
+    background: var(--soft); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; margin: 8px 0; text-align: center; font-size: 1.03rem;
   }
 
   table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 0.91rem; }
@@ -227,15 +152,8 @@
   th { background: var(--soft); font-weight: 700; }
 
   .btn {
-    border: 1px solid var(--border);
-    background: #fff;
-    color: var(--text);
-    padding: 7px 13px;
-    border-radius: 9px;
-    cursor: pointer;
-    font-weight: 700;
-    font-size: 0.87rem;
-    transition: 0.15s;
+    border: 1px solid var(--border); background: #fff; color: var(--text);
+    padding: 7px 13px; border-radius: 9px; cursor: pointer; font-weight: 700; font-size: 0.87rem; transition: 0.15s;
   }
   .btn:hover { border-color: var(--blue); color: var(--blue); }
   .btn.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
@@ -245,82 +163,34 @@
   .btn.active-opt { background: var(--blue); color: #fff; border-color: var(--blue); }
 
   .filter-bar { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; align-items: center; }
-  .pill {
-    display: inline-block;
-    font-size: 0.74rem;
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-weight: 700;
-  }
+  .pill { display: inline-block; font-size: 0.74rem; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
   .pill-lec { background: var(--purple-soft); color: var(--purple); border: 1px solid #ddd6fe; }
   .pill-calc { background: var(--blue-soft); color: var(--blue); border: 1px solid #bfdbfe; }
   .pill-hot { background: var(--amber-soft); color: var(--amber); border: 1px solid #fde68a; }
   .pill-seen { background: var(--green-soft); color: var(--green); border: 1px solid #a7f3d0; }
 
-  .viz-wrap {
-    display: grid;
-    grid-template-columns: 1.15fr 1fr;
-    gap: 16px;
-    align-items: center;
-  }
+  .viz-wrap { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; align-items: center; }
   @media (max-width: 760px) { .viz-wrap { grid-template-columns: 1fr; } }
   svg.plot {
-    width: 100%;
-    max-width: 450px;
-    height: auto;
-    background: #ffffff;
-    border: 1.5px solid var(--border);
-    border-radius: 14px;
-    display: block;
-    margin: 0 auto;
+    width: 100%; max-width: 450px; height: auto; background: #ffffff;
+    border: 1.5px solid var(--border); border-radius: 14px; display: block; margin: 0 auto;
   }
   input[type="range"] { width: 100%; accent-color: var(--blue); }
 
   .q-card {
-    background: #fff;
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 15px;
-    margin-bottom: 12px;
-    box-shadow: 0 2px 8px rgba(15,23,42,0.03);
+    background: #fff; border: 1px solid var(--border); border-radius: 14px;
+    padding: 15px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(15,23,42,0.03);
   }
-  .q-head {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-  }
+  .q-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
   .q-text {
-    font-size: 1.02rem;
-    font-weight: 700;
-    margin: 8px 0 10px;
-    direction: ltr;
-    text-align: left;
-    background: var(--soft);
-    padding: 10px 14px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
+    font-size: 1.02rem; font-weight: 700; margin: 8px 0 10px; direction: ltr; text-align: left;
+    background: var(--soft); padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border);
   }
-  .choices {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 8px;
-    direction: ltr;
-  }
+  .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; direction: ltr; }
   .choice {
-    padding: 10px 12px;
-    border-radius: 9px;
-    border: 1px solid var(--border);
-    background: #fff;
-    text-align: left;
-    color: var(--text);
-    cursor: pointer;
-    font-size: 0.94rem;
-    transition: 0.12s;
-    display: flex;
-    align-items: center;
-    gap: 6px;
+    padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border); background: #fff;
+    text-align: left; color: var(--text); cursor: pointer; font-size: 0.94rem;
+    display: flex; align-items: center; gap: 6px;
   }
   .choice:hover { border-color: var(--blue); background: var(--blue-soft); }
   .choice.selected { background: var(--blue-soft); border-color: var(--blue); font-weight: 700; color: #1e40af; }
@@ -328,36 +198,16 @@
   .choice.wrong { background: var(--red-soft); border-color: var(--red); color: #991b1b; }
 
   .sol-box {
-    margin-top: 10px;
-    padding: 11px 13px;
-    border-radius: 10px;
-    background: var(--soft);
-    border: 1px dashed #94a3b8;
-    font-size: 0.93rem;
+    margin-top: 10px; padding: 11px 13px; border-radius: 10px;
+    background: var(--soft); border: 1px dashed #94a3b8; font-size: 0.93rem;
   }
   .quiz-hud {
-    position: sticky;
-    top: 98px;
-    z-index: 30;
-    background: #ffffff;
-    border: 2px solid var(--blue);
-    border-radius: 14px;
-    padding: 10px 14px;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 14px;
-    box-shadow: var(--shadow);
+    position: sticky; top: 98px; z-index: 30; background: #ffffff;
+    border: 2px solid var(--blue); border-radius: 14px; padding: 10px 14px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    margin-bottom: 14px; box-shadow: var(--shadow);
   }
-  .timer {
-    font-size: 1.25rem;
-    font-weight: 800;
-    color: var(--red);
-    font-family: ui-monospace, monospace;
-    direction: ltr;
-  }
+  .timer { font-size: 1.25rem; font-weight: 800; color: var(--red); font-family: ui-monospace, monospace; direction: ltr; }
 </style>
 </head>
 <body>
@@ -367,7 +217,7 @@
     <div class="top-row">
       <div>
         <h1>📘 Math 101 — <span>زتونة Quiz 2 الشاملة</span> (Lectures 7, 8, 9)</h1>
-        <div style="font-size:0.84rem; color:var(--muted);">شرح من الصفر + مثال عادي ومثال بفخ لكل فكرة + حيل الآلة الحاسبة + 40 سؤال بتصميم الامتحان</div>
+        <div style="font-size:0.84rem; color:var(--muted);">من الصفر (أبجديات الاشتقاق) + أمثلة عادية وبفخ + 50 سؤال بتصميم الامتحان الحقيقي</div>
       </div>
       <div class="badges">
         <span class="badge warn">⚠️ حوّل الآلة: RAD</span>
@@ -375,10 +225,10 @@
       </div>
     </div>
     <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('zatouna', this)">⚡ الزتونة الكاملة + الآلة</button>
+      <button class="tab-btn active" onclick="switchTab('zatouna', this)">⚡ الزتونة من الصفر + الآلة</button>
       <button class="tab-btn" onclick="switchTab('viz', this)">📊 افهم بالرسم</button>
       <button class="tab-btn" onclick="switchTab('lectures', this)">📚 ملخص المحاضرات بالأمثلة</button>
-      <button class="tab-btn" onclick="switchTab('exams', this)">📝 بنك الأسئلة (40)</button>
+      <button class="tab-btn" onclick="switchTab('exams', this)">📝 بنك الأسئلة (50)</button>
       <button class="tab-btn" onclick="switchTab('quiz', this)">🎯 الامتحان التجريبي</button>
     </div>
   </div>
@@ -390,32 +240,96 @@
   <section id="tab-zatouna" class="panel active">
 
     <div class="alert warn">
-      <strong>أول خطوة أول ما تدخل اللجنة:</strong> حوّل الآلة الحاسبة لوضع الراديان <code>RAD</code>!
+      <strong>أول خطوة في اللجنة:</strong> حوّل الآلة الحاسبة لوضع الراديان <code>RAD</code>!
       <br>• Casio 991ES: <code>SHIFT</code> ➔ <code>MODE</code> ➔ <code>4</code>
       &nbsp;&nbsp;|&nbsp;&nbsp; • Casio 991EX/ARX: <code>SHIFT</code> ➔ <code>MENU</code> ➔ <code>2</code> ➔ <code>2</code>
     </div>
 
-    <!-- ZATOUNA 1: CALCULATOR d/dx & LIMIT -->
+    <!-- ZATOUNA 0: BASICS FROM SCRATCH -->
     <div class="card">
       <h2>
-        <span>🧮 الزتونة ①: إزاي تحل المشتقات والـ Limits بالآلة الحاسبة؟</span>
-        <span class="pill pill-seen">جاءت كتير في الموديلين</span>
+        <span>🔰 الزتونة ⓪: إزاي بنشتق أصلاً؟ (من الصفر قبل أي حاجة!)</span>
+        <span class="pill pill-lec">الأساس اللي مبني عليه باقي الصفحة</span>
       </h2>
-      <p>أي سؤال طالب مشتقة دالة صريحة (فوق وتحت في <span class="m">x</span> بس) أو طالب قيمة <span class="m">lim</span> — الآلة تجيبه في 10 ثواني من غير غلطات إشارة.</p>
+      <p>عشان متسألش "الرقم ده جه منين؟"، دي كل قواعد الاشتقاق اللي بنستخدمها في باقي الزتونة:</p>
+      <table>
+        <tr>
+          <th>لو شفت الشكل ده</th>
+          <th>تعمل إيه؟ (القاعدة)</th>
+          <th>مثال سهل</th>
+        </tr>
+        <tr>
+          <td>رقم ثابت لوحده (زي <span class="m">5, b, π</span>)</td>
+          <td>مشتقته دايماً <b>بصفر</b> (<span class="m">0</span>)</td>
+          <td class="m">(7)' = 0 , &nbsp; (b)' = 0</td>
+        </tr>
+        <tr>
+          <td>رقم مضروب في <span class="m">x</span> (زي <span class="m">ax, 6x</span>)</td>
+          <td>احذف الـ <span class="m">x</span> وسيب الرقم اللي قدامها</td>
+          <td class="m">(6x)' = 6 , &nbsp; (ax)' = a</td>
+        </tr>
+        <tr>
+          <td><span class="m">c · x<sup>n</sup></span> (الأس — Power Rule)</td>
+          <td><b>نزّل الأس</b> اضربه في الرقم، و<b>اطرح 1</b> من الأس</td>
+          <td class="m">(3x<sup>4</sup>)' = (3×4)x<sup>4−1</sup> = <b>12x<sup>3</sup></b></td>
+        </tr>
+        <tr>
+          <td>ثابت على <span class="m">x</span> (زي <span class="m"><span class="frac"><span>a</span><span>x</span></span></span>)</td>
+          <td>ارفعها <span class="m">a·x<sup>−1</sup></span>، نزل <span class="m">−1</span> واطرح <span class="m">1</span> ➔ <span class="m">−a x<sup>−2</sup></span></td>
+          <td class="m">(<span class="frac"><span>a</span><span>x</span></span>)' = <b>−<span class="frac"><span>a</span><span>x<sup>2</sup></span></span></b></td>
+        </tr>
+        <tr>
+          <td>جذر تربيعي <span class="m"><span class="sq"><span class="sq-v">√</span><span class="sq-in">u</span></span></span></td>
+          <td>مشتقة اللي جوه ÷ <span class="m">2</span> × نفس الجذر</td>
+          <td class="m">(<span class="sq"><span class="sq-v">√</span><span class="sq-in">x</span></span>)' = <span class="frac"><span>1</span><span>2<span class="sq"><span class="sq-v">√</span><span class="sq-in">x</span></span></span></span></td>
+        </tr>
+        <tr>
+          <td>دالتين مضروبين <span class="m">A · B</span> (Product)</td>
+          <td>(مشتقة الأول × التاني) + (الأول × مشتقة التاني)</td>
+          <td class="m">(x·sin x)' = (1)sin x + x cos x</td>
+        </tr>
+        <tr>
+          <td>كسر <span class="m"><span class="frac"><span>N</span><span>D</span></span></span> (Quotient)</td>
+          <td><span class="m"><span class="frac"><span>(N'·D) − (N·D')</span><span>D<sup>2</sup></span></span></span></td>
+          <td class="m">مشتقة الـ Numerator × الـ Denominator − العكس، على الـ Denominator<sup>2</sup></td>
+        </tr>
+        <tr>
+          <td>قوس مرفوع لأس <span class="m">(u)<sup>n</sup></span> (Chain)</td>
+          <td>نزّل الأس × القوس أس <span class="m">(n−1)</span> × <b>مشتقة اللي جوه القوس</b></td>
+          <td class="m">((x<sup>2</sup>−1)<sup>100</sup>)' = 100(x<sup>2</sup>−1)<sup>99</sup> · (2x)</td>
+        </tr>
+      </table>
+      <div class="formula-box">
+        <b>مشتقات المثلثية الـ 6:</b> &nbsp;
+        <span class="m">(sin x)' = cos x</span> &nbsp;|&nbsp;
+        <span class="m">(cos x)' = −sin x</span> &nbsp;|&nbsp;
+        <span class="m">(tan x)' = sec<sup>2</sup> x</span> &nbsp;|&nbsp;
+        <span class="m">(sec x)' = sec x tan x</span> &nbsp;|&nbsp;
+        <span class="m">(cot x)' = −csc<sup>2</sup> x</span> &nbsp;|&nbsp;
+        <span class="m">(csc x)' = −csc x cot x</span>
+      </div>
+    </div>
+
+    <!-- ZATOUNA 1: CALCULATOR -->
+    <div class="card">
+      <h2>
+        <span>🧮 الزتونة ①: حل المشتقات والـ Limits بالآلة الحاسبة (RAD!)</span>
+        <span class="pill pill-seen">تحللك نص الموديلين</span>
+      </h2>
       <div class="ex-grid">
         <div class="ex-box">
-          <span class="ex-title" style="color:var(--blue)">✅ مثال عادي (مشتقة بالآلة):</span>
-          السؤال: هات <span class="m"><span class="frac"><span>d</span><span>dx</span></span> sec(x<sup>2</sup> + 1)</span> (جه في CRN 3012).
+          <span class="ex-title" style="color:var(--blue)">✅ مثال عادي (مشتقة بالآلة — CRN 3012 سؤال 9):</span>
+          المطلوب: <span class="m"><span class="frac"><span>d</span><span>dx</span></span> sec(x<sup>2</sup> + 1)</span>.
           <ol>
-            <li>دوس <code>SHIFT</code> + <code>∫</code> واكتب <span class="m">1 / cos(x<sup>2</sup>+1)</span> عند <code>x = 0.5</code> ➔ هيطلع رقم (مثلاً <span class="m">2.345...</span>).</li>
-            <li>عوض بـ <code>x = 0.5</code> في الاختيارات (A, B, C, D) — اللي يطلع نفس الرقم هو الإجابة الصح!</li>
+            <li>دوس <code>SHIFT</code> + <code>∫</code>، واكتب جواه <span class="m">1 / cos(x<sup>2</sup>+1)</span> وحط <code>x = 0.5</code> ➔ هيطلع رقم عشري.</li>
+            <li>عوض بـ <code>x = 0.5</code> في الاختيارات الـ 4 — <b>الاختيار اللي يطلع نفس الرقم العشري بالظبط هو الصح!</b></li>
           </ol>
         </div>
         <div class="ex-box trick">
-          <span class="ex-title" style="color:var(--amber)">⚠️ مثال بفخ (لوبيتال والـ Limit):</span>
-          السؤال: <span class="m"><span class="lim"><span class="lim-w">lim</span><span class="lim-s">x→0</span></span> <span class="frac"><span>x + 18</span><span>3x − 2</span></span></span> (Lec 9 p. 15 — <b>لسه مجاش في الموديلين!</b>).
-          <br><b>الفخ:</b> اللي يتسرع ويشتق Numerator لوحده و Denominator لوحده هيطلعها <span class="m">1/3</span> ❌!
-          <br><b>الصح:</b> عوض بـ <code>0</code> الأول! الناتج <span class="m">18/(−2) = −9</span> ✅. بالآلة: اكتب الكسر ودوس <code>CALC</code> عند <code>0.0001</code> يطلعلك <code>−9</code>!
+          <span class="ex-title" style="color:var(--amber)">⚠️ مثال بفخ (لوبيتال والـ Limit — Lec 9 p. 15، لسه مجاش!):</span>
+          المطلوب: <span class="m"><span class="lim"><span class="lim-w">lim</span><span class="lim-s">x→0</span></span> <span class="frac"><span>x + 18</span><span>3x − 2</span></span></span>.
+          <br><b>الفخ:</b> اللي يشتق Numerator لوحده و Denominator لوحده علطول هيطلعها <span class="m">1/3</span> ❌!
+          <br><b>الصح:</b> عوض بـ <code>0</code> الأول! تطلع <span class="m"><span class="frac"><span>0 + 18</span><span>0 − 2</span></span> = <b>−9</b></span> ✅. بالآلة: اكتب الكسر ودوس <code>CALC</code> عند <code>0.0001</code> هيطلع <code>−9</code>!
         </div>
       </div>
     </div>
@@ -423,25 +337,34 @@
     <!-- ZATOUNA 2: PIECEWISE a, b -->
     <div class="card">
       <h2>
-        <span>⚡ الزتونة ②: مسألة قيم <span class="m">a, b</span> للدالة أم فرعين (10 ثواني!)</span>
+        <span>⚡ الزتونة ②: مسألة قيم <span class="m">a, b</span> للدالة أم فرعين</span>
         <span class="pill pill-seen">جاءت في الموديلين (سؤال 4 و 5)</span>
       </h2>
-      <p><b>شكل السؤال:</b> <span class="m">Find a and b such that f(x) is differentiable at x = c</span>.
-      <br>إوعى تكتب <span class="m">lim<sub>h→0</sub></span>! في الـ MCQ عندك معادلتين في خطوتين: <b>① عوض بـ <span class="m">c</span> في الفرعين وساويهم</b>، <b>② اشتق الفرعين عادي وعوض بـ <span class="m">c</span> وساويهم</b>.</p>
+      <p><b>الفكرة:</b> عشان دالة فرعين تبقى differentiable عند نقطة <span class="m">x = c</span>، لازم يتحقق معادلتين:
+      <br><b>المعادلة ① (الاتصال):</b> عوض بـ <span class="m">c</span> في الفرعين زي ما هما وساويهم ببعض.
+      <br><b>المعادلة ② (الاشتقاق):</b> اشتق الفرع اللي فوق لوحده واللي تحت لوحده (بقواعد الزتونة ⓪!)، وبعدين عوض بـ <span class="m">c</span> وساويهم ببعض!</p>
       <div class="ex-grid">
         <div class="ex-box">
-          <span class="ex-title" style="color:var(--blue)">✅ مثال عادي (CRN 3010 سؤال 5):</span>
-          <span class="m">f(x) = <span class="pw"><span class="pw-brace">{</span><span class="pw-rows"><span>3x<sup>4</sup> , x ≤ 1</span><span>ax + b , x > 1</span></span></span></span> عند <span class="m">x = 1</span>:
-          <br><b>① عوض بـ 1:</b> <span class="m">3(1)<sup>4</sup> = a(1) + b ⟹ a + b = 3</span>
-          <br><b>② اشتق وعوض بـ 1:</b> <span class="m">12x<sup>3</sup>|<sub>1</sub> = a ⟹ <b>a = 12</b></span>
-          <br>إذن <span class="m">b = 3 − 12 = <b>−9</b></span>.
+          <span class="ex-title" style="color:var(--blue)">✅ مثال عادي بالتفصيل (CRN 3010 سؤال 5):</span>
+          <span class="m">f(x) = <span class="pw"><span class="pw-brace">{</span><span class="pw-rows"><span>3x<sup>4</sup> , x ≤ 1</span><span>ax + b , x > 1</span></span></span></span> قابلة للاشتقاق عند <span class="m">x = 1</span>.
+          <br><b>① عوض بـ <span class="m">x = 1</span> في الفرعين:</b>
+          <br>فوق: <span class="m">3(1)<sup>4</sup> = 3</span> &nbsp;|&nbsp; تحت: <span class="m">a(1) + b = a + b</span>
+          <br>إذن: <span class="m"><b>a + b = 3</b></span>
+          <br><b>② اشتق الفرعين (من الزتونة ⓪):</b>
+          <br>مشتقة اللي فوق <span class="m">3x<sup>4</sup></span>: نزل 4 واضربها في 3 ➔ <span class="m"><b>12x<sup>3</sup></b></span>
+          <br>مشتقة اللي تحت <span class="m">ax + b</span>: مشتقة <span class="m">ax</span> هي <span class="m">a</span>، ومشتقة <span class="m">b</span> بصفر ➔ <span class="m"><b>a</b></span>
+          <br>دلوقتي عوض بـ <span class="m">x = 1</span> وساويهم: <span class="m">12(1)<sup>3</sup> = a ⟹ <b>a = 12</b></span>
+          <br><b>③</b> ارجع للمعادلة ①: <span class="m">12 + b = 3 ⟹ b = 3 − 12 = <b>−9</b></span>.
         </div>
         <div class="ex-box trick">
-          <span class="ex-title" style="color:var(--amber)">⚠️ مثال بفكرة/كسر (CRN 3012 سؤال 4):</span>
-          <span class="m">f(x) = <span class="pw"><span class="pw-brace">{</span><span class="pw-rows"><span>a/x , x ≤ 1</span><span>b − x/4 , x > 1</span></span></span></span> عند <span class="m">x = 1</span>:
-          <br><b>التكة:</b> مشتقة <span class="m">a/x</span> (يعني <span class="m">ax<sup>−1</sup></span>) هي <span class="m"><b>−a/x<sup>2</sup></b></span>!
-          <br><b>① عوض بـ 1:</b> <span class="m">a = b − 1/4</span>
-          <br><b>② اشتق وعوض بـ 1:</b> <span class="m">−a = −1/4 ⟹ <b>a = 1/4</b></span>، ومنها <span class="m"><b>b = 1/2</b></span>.
+          <span class="ex-title" style="color:var(--amber)">⚠️ مثال بفخ كسر (CRN 3012 سؤال 4):</span>
+          <span class="m">f(x) = <span class="pw"><span class="pw-brace">{</span><span class="pw-rows"><span>a/x , x ≤ 1</span><span>b − x/4 , x > 1</span></span></span></span> عند <span class="m">x = 1</span>.
+          <br><b>① عوض بـ <span class="m">x = 1</span>:</b> <span class="m">a/1 = b − 1/4 ⟹ <b>a = b − 1/4</b></span>
+          <br><b>② اشتق الفرعين:</b>
+          <br>فوق: <span class="m">(a/x)' = −a/x<sup>2</sup></span> (من جدول الزتونة ⓪!)
+          <br>تحت: <span class="m">b</span> مشتقته 0، و <span class="m">−(1/4)x</span> مشتقته <span class="m">−1/4</span>.
+          <br>عوض بـ <span class="m">x = 1</span> وساويهم: <span class="m">−a/(1)<sup>2</sup> = −1/4 ⟹ −a = −1/4 ⟹ <b>a = 1/4</b></span>
+          <br><b>③</b> عوض في ①: <span class="m">1/4 = b − 1/4 ⟹ <b>b = 1/2</b></span>.
         </div>
       </div>
     </div>
@@ -449,28 +372,30 @@
     <!-- ZATOUNA 3: CUSP / VERTICAL TANGENT / CORNER -->
     <div class="card">
       <h2>
-        <span>📐 الزتونة ③: الفرق بين Corner و Vertical Cusp و Vertical Tangent</span>
+        <span>📐 الزتونة ③: Corner vs Vertical Cusp vs Vertical Tangent</span>
         <span class="pill pill-seen">جاءت في الموديلين (سؤال 6)</span>
       </h2>
-      <p>لما يسألك عند <span class="m">x = 0</span> الدالة <span class="m">f(x)</span> نوعها إيه، اشتقها وبص على إشارات النهاية من اليمين ومن الشمال:</p>
+      <p>لما يسألك عند <span class="m">x = 0</span> الدالة عندها إيه، اشتقها وعوّض في المشتقة برقم يمين الصفر (<span class="m">+0.001</span>) ورقم شمال الصفر (<span class="m">−0.001</span>):</p>
       <table>
-        <tr><th>المشتقة من الشمال و اليمين</th><th>النوع</th><th>شكل الدالة المشهور</th></tr>
-        <tr><td>رقمين حقيقيين مختلفين (مثلاً <span class="m">−1</span> و <span class="m">+1</span>)</td><td><b>Corner Point</b></td><td class="m">|x|</span> (أو فرعين بميل مختلف)</td></tr>
-        <tr><td><span class="m">−∞</span> و <span class="m">+∞</span> (<b>إشارتين عكس بعض</b>)</td><td><b>Vertical Cusp</b></td><td class="m">x<sup>2/3</sup> , x<sup>4/5</sup></span> (Denominator فيه أس Numerator <b>فردي</b>)</td></tr>
-        <tr><td><span class="m">+∞</span> و <span class="m">+∞</span> (<b>نفس الإشارة</b>)</td><td><b>Vertical Tangent</b></td><td class="m">x<sup>1/3</sup> , x<sup>3/5</sup></span> (Denominator فيه أس Numerator <b>زوجي</b>)</td></tr>
+        <tr><th>المشتقة من الشمال و اليمين</th><th>النوع</th><th>أشهر الأمثلة</th></tr>
+        <tr><td>رقمين عاديين مختلفين (زي <span class="m">−1</span> و <span class="m">+1</span>)</td><td><b>Corner Point</b></td><td class="m">|x|</td></tr>
+        <tr><td><span class="m">−∞</span> و <span class="m">+∞</span> (<b>إشارتين عكس بعض</b>)</td><td><b>Vertical Cusp</b></td><td class="m">x<sup>2/3</sup> , x<sup>4/5</sup> , x<sup>2/5</sup></td></tr>
+        <tr><td><span class="m">+∞</span> و <span class="m">+∞</span> (<b>نفس الإشارة</b>)</td><td><b>Vertical Tangent</b></td><td class="m">x<sup>1/3</sup> , x<sup>3/5</sup></td></tr>
       </table>
       <div class="ex-grid">
         <div class="ex-box">
           <span class="ex-title" style="color:var(--blue)">✅ مثال عادي (CRN 3010 سؤال 6):</span>
           <span class="m">f(x) = x<sup>4/5</sup></span> عند <span class="m">x = 0</span>:
-          <br>اشتقها: <span class="m">f'(x) = <span class="frac"><span>4</span><span>5 x<sup>1/5</sup></span></span></span>.
-          <br>الـ Numerator في أس الـ Denominator هو <b>1 (فردي!)</b> ➔ يمين <span class="m">+∞</span> وشمال <span class="m">−∞</span> ➔ <b>Vertical Cusp</b>!
+          <br>اشتقها: نزل <span class="m">4/5</span> واطرح <span class="m">1</span> (<span class="m">4/5 − 1 = −1/5</span>):
+          <br><span class="m">f'(x) = <span class="frac"><span>4</span><span>5 x<sup>1/5</sup></span></span></span>
+          <br>الجذر الخامس (<span class="m">x<sup>1/5</sup></span>) بيحافظ على الإشارة: يمين <span class="m">+∞</span> وشمال <span class="m">−∞</span> (عكس بعض) ➔ <b>Vertical Cusp</b>!
         </div>
         <div class="ex-box trick">
           <span class="ex-title" style="color:var(--amber)">⚠️ مثال متوقع لبكرة (Lec 8):</span>
           <span class="m">f(x) = x<sup>1/3</sup></span> عند <span class="m">x = 0</span>:
-          <br>اشتقها: <span class="m">f'(x) = <span class="frac"><span>1</span><span>3 x<sup>2/3</sup></span></span></span>.
-          <br>الـ Numerator في أس الـ Denominator هو <b>2 (زوجي!)</b> ➔ التربيع بيطير السالب، فالاتنين <span class="m">+∞</span> ➔ <b>Vertical Tangent</b>!
+          <br>اشتقها: نزل <span class="m">1/3</span> واطرح <span class="m">1</span> (<span class="m">1/3 − 1 = −2/3</span>):
+          <br><span class="m">f'(x) = <span class="frac"><span>1</span><span>3 x<sup>2/3</sup></span></span></span>
+          <br>هنا في تربيع (<span class="m">2/3</span>)! التربيع بيطير السالب فالاتنين <span class="m">+∞</span> (زي بعض) ➔ <b>Vertical Tangent</b>!
         </div>
       </div>
     </div>
@@ -478,22 +403,24 @@
     <!-- ZATOUNA 4: IMPLICIT & INVERSE -->
     <div class="card">
       <h2>
-        <span>🔄 الزتونة ④: الاشتقاق الضمني (Implicit) والدالة العكسية <span class="m">(f<sup>−1</sup>)'(b)</span></span>
+        <span>🔄 الزتونة ④: الضمني (Implicit) والعكسية <span class="m">(f<sup>−1</sup>)'(b)</span></span>
         <span class="pill pill-seen">جاءت في الموديلين (سؤال 9, 11, 15)</span>
       </h2>
       <div class="ex-grid">
         <div class="ex-box">
-          <span class="ex-title" style="color:var(--blue)">✅ Implicit (اشتق <span class="m">y</span> وحط جنبها <span class="m">y'</span>):</span>
+          <span class="ex-title" style="color:var(--blue)">✅ Implicit (اشتق <span class="m">y</span> عادي واضرب جنبها <span class="m">y'</span>):</span>
           <b>مثال متوقع (الدايرة الحمرا Lec 8):</b> <span class="m">x<sup>2</sup> − 3xy − y<sup>2</sup> = 3</span> عند <span class="m">(−1, 1)</span>.
-          <br><b>التكة:</b> <span class="m">−3xy</span> ضرب دالتين! افتح قوس: <span class="m">2x − 3(y + xy') − 2yy' = 0</span>.
-          <br><b>اختصار:</b> عوض بالنقطة <span class="m">(−1, 1)</span> فوراً! <span class="m">−2 − 3 + 3y' − 2y' = 0 ⟹ <b>y' = 5</b></span>.
+          <br>• <span class="m">x<sup>2</sup></span> ➔ <span class="m">2x</span>
+          <br>• <span class="m">−3xy</span> (ضرب دالتين!) ➔ <span class="m">−3(1·y + x·y') = −3y − 3xy'</span>
+          <br>• <span class="m">−y<sup>2</sup></span> ➔ <span class="m">−2y·y'</span> | والـ 3 اللي بره ➔ <span class="m">0</span>
+          <br>عوض بالنقطة <span class="m">x=−1, y=1</span> على طول: <span class="m">−2 − 3 + 3y' − 2y' = 0 ⟹ <b>y' = 5</b></span>!
         </div>
         <div class="ex-box trick">
           <span class="ex-title" style="color:var(--amber)">⚠️ الدالة العكسية (3 خطوات — CRN 3010 سؤال 15):</span>
           المعطى <span class="m">f(x) = x<sup>3</sup> + <span class="frac"><span>1</span><span>2</span></span>x</span>، هات <span class="m">(f<sup>−1</sup>)'(9)</span>.
-          <br><b>الفخ:</b> إوعى تعوض بـ 9 جوه <span class="m">f'</span>! الـ 9 دي ناتج <span class="m">f(a)</span>.
-          <br>① حط <span class="m">a<sup>3</sup> + 0.5a = 9</span> ➔ جرب <span class="m">a=2</span>: <span class="m">8 + 1 = 9</span> ✅
-          <br>② احسب <span class="m">f'(2) = 3(2)<sup>2</sup> + 0.5 = 25/2</span>
+          <br><b>الفخ:</b> إوعى تعوض بـ 9 في المشتقة!
+          <br>① حط <span class="m">a<sup>3</sup> + 0.5a = 9</span> وجرب <span class="m">0, 1, 2</span>: عند <span class="m">a=2</span> تطلع <span class="m">8 + 1 = 9</span> ✅
+          <br>② اشتق وعوض بـ <span class="m">2</span>: <span class="m">f'(x) = 3x<sup>2</sup> + 0.5 ⟹ f'(2) = 12 + 0.5 = 25/2</span>
           <br>③ شقلبها: <span class="m">(f<sup>−1</sup>)'(9) = <b>2/25</b></span>.
         </div>
       </div>
@@ -502,31 +429,31 @@
     <!-- ZATOUNA 5: L'HOPITAL & INVERSE TRIG -->
     <div class="card">
       <h2>
-        <span>🔥 الزتونة ⑤: لوبيتال L'Hôpital (ممكن ييجي بكرة بقوة!) + المثلثية العكسية</span>
-        <span class="pill pill-hot">مهم جداً لبكرة (Lec 9 pp. 14–19)</span>
+        <span>🔥 الزتونة ⑤: لوبيتال L'Hôpital (مهم جداً لبكرة!) + المثلثية العكسية</span>
+        <span class="pill pill-hot">Lec 9 pp. 14–19</span>
       </h2>
-      <p><b>شرط لوبيتال:</b> لازم التعويض المباشر يطلع <span class="m"><span class="frac"><span>0</span><span>0</span></span></span> أو <span class="m"><span class="frac"><span>∞</span><span>∞</span></span></span>. ساعتها تشتق الـ <b>Numerator لوحده</b> والـ <b>Denominator لوحده</b>.</p>
+      <p>لو التعويض طلع <span class="m">0/0</span> أو <span class="m">∞/∞</span>: <b>اشتق الـ Numerator لوحده واشتق الـ Denominator لوحده</b> (أو استخدم الآلة بـ <code>CALC</code> عند <code>0.0001</code>).</p>
       <div class="ex-grid">
         <div class="ex-box">
-          <span class="ex-title" style="color:var(--blue)">✅ صورة <span class="m">0 × ∞</span> (اقلب واحدة تحت):</span>
+          <span class="ex-title" style="color:var(--blue)">✅ صورة <span class="m">0 × ∞</span> (اقلب واحدة في الـ Denominator):</span>
           <span class="m"><span class="lim"><span class="lim-w">lim</span><span class="lim-s">x→0<sup>+</sup></span></span> x cot x</span>: اكتب <span class="m">cot x = 1/tan x</span> فتبقى <span class="m"><span class="frac"><span>x</span><span>tan x</span></span></span> (<span class="m">0/0</span>).
           <br>اشتق فوق وتحت: <span class="m"><span class="frac"><span>1</span><span>sec<sup>2</sup> x</span></span></span>، عند <span class="m">0</span> تساوي <b>1</b>.
         </div>
         <div class="ex-box trick">
           <span class="ex-title" style="color:var(--amber)">⚠️ صورة <span class="m">∞ − ∞</span> (وحد الـ Denominators):</span>
-          <span class="m"><span class="lim"><span class="lim-w">lim</span><span class="lim-s">x→1</span></span> (<span class="frac"><span>2</span><span>x<sup>2</sup>−1</span></span> − <span class="frac"><span>1</span><span>x−1</span></span>)</span>: اضرب الكسر التاني في <span class="m">(x+1)</span> فوق وتحت:
-          <br><span class="m"><span class="frac"><span>2 − (x+1)</span><span>x<sup>2</sup>−1</span></span> = <span class="frac"><span>1−x</span><span>x<sup>2</sup>−1</span></span></span> ➔ اشتق: <span class="m"><span class="frac"><span>−1</span><span>2x</span></span></span> عند 1 تساوي <b>−1/2</b>!
+          <span class="m"><span class="lim"><span class="lim-w">lim</span><span class="lim-s">x→1</span></span> (<span class="frac"><span>2</span><span>x<sup>2</sup>−1</span></span> − <span class="frac"><span>1</span><span>x−1</span></span>)</span>: اضرب الكسر التاني في <span class="m">(x+1)</span> فوق وتحت عشان توحد <span class="m">x<sup>2</sup>−1</span>:
+          <br><span class="m"><span class="frac"><span>2 − (x+1)</span><span>x<sup>2</sup>−1</span></span> = <span class="frac"><span>1−x</span><span>x<sup>2</sup>−1</span></span></span> ➔ اشتق فوق وتحت: <span class="m"><span class="frac"><span>−1</span><span>2x</span></span></span> عند 1 تساوي <b>−1/2</b>.
         </div>
       </div>
 
-      <h3>جدول مشتقات المثلثية العكسية (كل دالة أولها <span class="m">co-</span> نفس القانون بالسالب)</h3>
+      <h3>جدول مشتقات المثلثية العكسية (أولها <span class="m">co-</span> = نفس القانون بالسالب)</h3>
       <table>
         <tr>
-          <td class="m"><b>sin<sup>−1</sup>(u)</b> &nbsp;/&nbsp; <b>cos<sup>−1</sup>(u)</b></td>
+          <td class="m"><b>sin<sup>−1</sup>(u)</b> / <b>cos<sup>−1</sup>(u)</b></td>
           <td class="m">± <span class="frac"><span>u'</span><span><span class="sq"><span class="sq-v">√</span><span class="sq-in">1 − u<sup>2</sup></span></span></span></span></td>
-          <td class="m"><b>tan<sup>−1</sup>(u)</b> &nbsp;/&nbsp; <b>cot<sup>−1</sup>(u)</b></td>
+          <td class="m"><b>tan<sup>−1</sup>(u)</b> / <b>cot<sup>−1</sup>(u)</b></td>
           <td class="m">± <span class="frac"><span>u'</span><span>1 + u<sup>2</sup></span></span></td>
-          <td class="m"><b>sec<sup>−1</sup>(u)</b> &nbsp;/&nbsp; <b>csc<sup>−1</sup>(u)</b></td>
+          <td class="m"><b>sec<sup>−1</sup>(u)</b> / <b>csc<sup>−1</sup>(u)</b></td>
           <td class="m">± <span class="frac"><span>u'</span><span>|u|<span class="sq"><span class="sq-v">√</span><span class="sq-in">u<sup>2</sup> − 1</span></span></span></span></td>
         </tr>
       </table>
@@ -536,12 +463,16 @@
   <!-- ==================== TAB 2: VISUALIZERS ==================== -->
   <section id="tab-viz" class="panel">
     <div class="card">
-      <h2>📊 1) افهم بالرسم: Corner vs Vertical Cusp vs Vertical Tangent</h2>
+      <h2>
+        <span>📊 1) مستكشف Corner vs Vertical Cusp vs Vertical Tangent</span>
+        <span class="pill pill-hot">لازمتها إيه؟ بتحل سؤال 6 في الامتحان!</span>
+      </h2>
       <div class="alert info">
-        <b>بص على إيه في الرسمة؟</b> الخط البرتقالي المتقطع هو <b>المماس (Tangent line)</b>. لما تحرك الـ slider من الشمال لليمين وتعدّي على <span class="m">x = 0</span>:
-        <br>• لو نط فجأة من ميل سالب لميل موجب (زي حرف V) ➔ <b>Corner</b>.
-        <br>• لو وقف رأسي بس اتقلب من <span class="m">−∞</span> لـ <span class="m">+∞</span> عند سن رفيع ➔ <b>Vertical Cusp</b>.
-        <br>• لو وقف رأسي بس فضِل مايل بنفس الاتجاه (<span class="m">+∞</span> و <span class="m">+∞</span>) ➔ <b>Vertical Tangent</b>.
+        <b>لازمتها إيه في الامتحان؟</b> ساعات بيديك رسمة أو دالة ويسألك عند <span class="m">x = 0</span> هل هي Corner ولا Vertical Cusp ولا Vertical Tangent.
+        <br>بص على <b>الخط البرتقالي المتقطع (المماس)</b> وانت بتحرك <span class="m">x</span> من الشمال لليمين وعدّي على الصفر:
+        <br>• لو نط فجأة من ميل سالب لميل موجب (حرف V) ➔ <b>Corner</b>.
+        <br>• لو وقف رأسي عند سن مدبب واتقلب من <span class="m">−∞</span> لـ <span class="m">+∞</span> ➔ <b>Vertical Cusp</b>.
+        <br>• لو وقف رأسي بس فضِل مايل في نفس الاتجاه (<span class="m">+∞</span> و <span class="m">+∞</span>) ➔ <b>Vertical Tangent</b>.
       </div>
       <div class="filter-bar">
         <button class="btn active-opt" onclick="setCurve('corner', this)">Corner: |x|</button>
@@ -565,14 +496,24 @@
 
     <div class="grid-2">
       <div class="card">
-        <h2>📊 2) رسمة <span class="m">(f<sup>−1</sup>)'(9) = 2/25</span></h2>
-        <p style="font-size:0.9rem;">الخط الأخضر (<span class="m">f<sup>−1</sup></span>) هو مراية للخط الأزرق (<span class="m">f</span>) حوالين <span class="m">y = x</span>، فالنقطة <span class="m">(2, 9)</span> بتتقلب <span class="m">(9, 2)</span> والميل بيتشقلب!</p>
+        <h2>
+          <span>📊 2) رسمة <span class="m">(f<sup>−1</sup>)'(9) = 2/25</span></span>
+          <span class="pill pill-hot">لازمتها إيه؟ سؤال 11 و 15!</span>
+        </h2>
+        <div class="alert info" style="font-size:0.89rem;">
+          <b>لازمتها إيه في الامتحان؟</b> تفهمك ليه لما يسألك عن <span class="m">(f<sup>−1</sup>)'(9)</span> مينفعش تعوض بـ 9 في <span class="m">f'</span>! لأن النقطة <span class="m">(2, 9)</span> على الدالة الزرقاء اتعكست وبقت <span class="m">(9, 2)</span> على الدالة الخضراء، والميل بيتشقلب من <span class="m">25/2</span> لـ <span class="m">2/25</span>.
+        </div>
         <svg id="invSlopeSvg" class="plot" viewBox="0 0 340 240"></svg>
       </div>
 
       <div class="card">
-        <h2>📊 3) ليه <span class="m">sin<sup>−1</sup>(sin(2π/3)) = π/3</span>؟</h2>
-        <p style="font-size:0.9rem;">الـ <span class="m">sin<sup>−1</sup></span> مسموحلها تطلّع زوايا في النص اليمين الأخضر بس (<span class="m">[−90°, 90°]</span>)، فلو دخلتلها زاوية في النص الشمال (زي <span class="m">120°</span>) بترجعلك اللي قصادها في اليمين (<span class="m">60°</span>).</p>
+        <h2>
+          <span>📊 3) رسمة <span class="m">sin<sup>−1</sup>(sin θ)</span></span>
+          <span class="pill pill-hot">لازمتها إيه؟ سؤال 13!</span>
+        </h2>
+        <div class="alert info" style="font-size:0.89rem;">
+          <b>لازمتها إيه في الامتحان؟</b> تفهمك ليه <span class="m">sin<sup>−1</sup>(sin(2π/3))</span> مطلعتش <span class="m">2π/3</span> وطلعت <span class="m">π/3</span>! لأن النص الأخضر اليمين <span class="m">[−90°, 90°]</span> هو بس المسموح تطلع فيه الإجابة.
+        </div>
         <svg id="invSvg" class="plot" viewBox="0 0 340 220"></svg>
         <label><b>الزاوية <span class="m">θ</span>:</b> <span id="degLabel" style="color:var(--amber); font-weight:700;">120°</span> (<span id="radLabel" class="m">2π/3</span>)</label>
         <input type="range" id="angSlider" min="-180" max="270" step="15" value="120" oninput="drawInv()" />
@@ -584,22 +525,22 @@
   <!-- ==================== TAB 3: LECTURES ==================== -->
   <section id="tab-lectures" class="panel">
     <div class="card">
-      <h2>📘 Lecture 7 — التعريف، الاتصال، والدوال أم فرعين</h2>
+      <h2>📘 Lecture 7 — التعريف، الاتصال، والدوال أم فرعين (مع أمثلة المحاضرة)</h2>
       <ul>
         <li><b>تعريف المشتقة (p. 5):</b> <span class="m">f'(a) = <span class="lim"><span class="lim-w">lim</span><span class="lim-s">h→0</span></span> <span class="frac"><span>f(a+h)−f(a)</span><span>h</span></span> = <span class="lim"><span class="lim-w">lim</span><span class="lim-s">x→a</span></span> <span class="frac"><span>f(x)−f(a)</span><span>x−a</span></span></span>.</li>
-        <li><b>نظري مهم جداً (p. 6 — متوقع بكرة):</b> الاشتقاق يضمن الاتصال، لكن العكس خطأ!
-          <br><i>"Continuity is a <b>necessary</b> condition for differentiability, but <b>not sufficient</b>."</i>
-        </li>
+        <li><b>شرط ضروري وغير كافٍ (p. 6):</b> الاشتقاق يضمن الاتصال، لكن العكس خطأ! (<i>Continuity is a <b>necessary</b> condition for differentiability, but <b>not sufficient</b></i>).</li>
         <li><b>مشتقة <span class="m">sin x</span> بالتعريف (p. 10):</b> بتستخدم <span class="m"><span class="lim"><span class="lim-w">lim</span><span class="lim-s">h→0</span></span> <span class="frac"><span>sin h</span><span>h</span></span> = 1</span> و <span class="m"><span class="lim"><span class="lim-w">lim</span><span class="lim-s">h→0</span></span> <span class="frac"><span>cos h − 1</span><span>h</span></span> = 0</span>.</li>
+        <li><b>شرط وجود المشتقة (p. 12):</b> <span class="m">f'<sub>−</sub>(a) = f'<sub>+</sub>(a)</span> (وساعتها المنحنى بيتسمى <b>Smooth</b>).</li>
       </ul>
       <div class="ex-grid">
         <div class="ex-box">
-          <b>مثال 1 (p. 15):</b> <span class="m">f(x) = <span class="pw"><span class="pw-brace">{</span><span class="pw-rows"><span>1 + sin(x−1), x &lt; 1</span><span>ax<sup>2</sup> + b, x ≥ 1</span></span></span></span> عند <span class="m">x=1</span>:
-          <br>عوض بـ 1: <span class="m">1 = a + b</span> | اشتق وعوض بـ 1: <span class="m">cos(0) = 2a ⟹ a = 1/2, b = 1/2</span>.
+          <b>مثال 1 (p. 7):</b> هات <span class="m">f'(−2)</span> للدالة <span class="m">f(x) = 1/x</span>:
+          <br>بالقواعد: <span class="m">f'(x) = −1/x<sup>2</sup> ⟹ f'(−2) = −1/(−2)<sup>2</sup> = <b>−1/4</b></span>.
         </div>
         <div class="ex-box">
-          <b>مثال 2 (p. 13):</b> <span class="m">f(x) = |x|</span> عند <span class="m">x=0</span>:
-          <br>متصلة (<span class="m">f(0)=0</span>)، لكن <span class="m">f'<sub>+</sub>(0)=1</span> و <span class="m">f'<sub>−</sub>(0)=−1</span> ➔ غير قابلة للاشتقاق (Corner).
+          <b>مثال 2 (p. 15):</b> <span class="m">f(x) = <span class="pw"><span class="pw-brace">{</span><span class="pw-rows"><span>1 + sin(x−1), x &lt; 1</span><span>ax<sup>2</sup> + b, x ≥ 1</span></span></span></span> عند <span class="m">x=1</span>:
+          <br>① عوض بـ 1: <span class="m">1+0 = a+b ⟹ a+b = 1</span>.
+          <br>② اشتق وعوض بـ 1: <span class="m">cos(0) = 2a(1) ⟹ a = 1/2, b = 1/2</span>.
         </div>
       </div>
     </div>
@@ -608,18 +549,17 @@
       <h2>📗 Lecture 8 — الفترات، الـ Chain Rule، الضمني، والبارامتري</h2>
       <ul>
         <li><b>الفترة المقفولة <span class="m">[a, b]</span>:</b> قابلة للاشتقاق على <span class="m">(a, b)</span>، و <span class="m">f'<sub>+</sub>(a)</span> و <span class="m">f'<sub>−</sub>(b)</span> موجودين (أرقام حقيقية).</li>
-        <li><b>مجال الجذور:</b> <span class="m">√x</span> مجالها <span class="m">[0, ∞)</span> ومشتقتها على <span class="m">(0, ∞)</span>؛ <span class="m"><span class="sq"><span class="sq-v">√</span><span class="sq-in">9−x<sup>2</sup></span></span></span> على <span class="m">[−3, 3]</span> ومشتقتها على <span class="m">(−3, 3)</span>.</li>
+        <li><b>مجال الجذور:</b> <span class="m"><span class="sq"><span class="sq-v">√</span><span class="sq-in">x</span></span></span> مجالها <span class="m">[0, ∞)</span> ومشتقتها <span class="m">(0, ∞)</span>؛ و <span class="m"><span class="sq"><span class="sq-v">√</span><span class="sq-in">9−x<sup>2</sup></span></span></span> مجالها <span class="m">[−3, 3]</span> ومشتقتها <span class="m">(−3, 3)</span>.</li>
         <li><b>Higher Order:</b> لو <span class="m">y = x<sup>−1</sup></span> ➔ <span class="m">y<sup>(n)</sup> = (−1)<sup>n</sup> n! x<sup>−n−1</sup></span>.</li>
       </ul>
       <div class="ex-grid">
         <div class="ex-box">
-          <b>مثال Chain + Product:</b> <span class="m">f(x) = 2x<sup>3</sup>(x<sup>2</sup>−3)<sup>4</sup></span>
-          <br><span class="m">f'(x) = 6x<sup>2</sup>(x<sup>2</sup>−3)<sup>4</sup> + 2x<sup>3</sup>·4(x<sup>2</sup>−3)<sup>3</sup>(2x)</span>
-          <br>خد <span class="m">2x<sup>2</sup>(x<sup>2</sup>−3)<sup>3</sup></span> عامل مشترك ➔ <span class="m">2x<sup>2</sup>(x<sup>2</sup>−3)<sup>3</sup>(8x<sup>2</sup>+3(x<sup>2</sup>−3))</span>.
+          <b>مثال Chain + Trig (p. 4):</b> <span class="m">f(x) = cot<sup>4</sup>(7x + 9)</span>:
+          <br>3 طبقات من بره لجوه: <span class="m">4 cot<sup>3</sup>(7x+9) · (−csc<sup>2</sup>(7x+9)) · 7</span>.
         </div>
         <div class="ex-box">
-          <b>مثال Parametric (الدايرة الحمرا):</b> <span class="m">x = 5t+3, y = 16t<sup>2</sup>+9</span> عند <span class="m">t=5</span>:
-          <br><span class="m"><span class="frac"><span>dy</span><span>dx</span></span> = <span class="frac"><span>dy/dt</span><span>dx/dt</span></span> = <span class="frac"><span>32t</span><span>5</span></span></span>. عند <span class="m">t=5</span> ➔ <b>32</b>.
+          <b>مثال Implicit (p. 1):</b> <span class="m">2x<sup>2</sup>y − y<sup>3</sup> + 1 = x + 2y</span>:
+          <br><span class="m">(4xy + 2x<sup>2</sup>y') − 3y<sup>2</sup>y' = 1 + 2y' ⟹ y' = <span class="frac"><span>1 − 4xy</span><span>2x<sup>2</sup> − 3y<sup>2</sup> − 2</span></span></span>.
         </div>
       </div>
     </div>
@@ -627,18 +567,18 @@
     <div class="card">
       <h2>📕 Lecture 9 — الدوال العكسية ولوبيتال</h2>
       <ul>
-        <li><b>إثبات One-to-One (p. 8):</b> هات <span class="m">f'(x)</span>؛ لو دايماً <span class="m">&gt; 0</span> أو دايماً <span class="m">&lt; 0</span> يبقى 1-to-1 (زي <span class="m">3x<sup>2</sup> + 1/2 &gt; 0</span>).</li>
+        <li><b>إثبات One-to-One (p. 6, 8):</b> دالة بتزيد دايماً (<span class="m">f'(x) &gt; 0</span>) أو بتقل دايماً (<span class="m">f'(x) &lt; 0</span>).</li>
         <li><b>مشتقة العكسية (p. 7):</b> <span class="m">(f<sup>−1</sup>)'(b) = <span class="frac"><span>1</span><span>f'(a)</span></span></span> حيث <span class="m">f(a) = b</span>.</li>
-        <li><b>لوبيتال (pp. 14–19):</b> ينفع بس لـ <span class="m">0/0</span> أو <span class="m">∞/∞</span>. صور <span class="m">0×∞</span> اقلب واحدة تحت، وصور <span class="m">∞−∞</span> وحد الـ Denominator.</li>
+        <li><b>لوبيتال (pp. 14–19):</b> ينفع بس لـ <span class="m">0/0</span> أو <span class="m">∞/∞</span>. صور <span class="m">0×∞</span> اقلب واحدة في الـ Denominator، وصور <span class="m">∞−∞</span> وحد الـ Denominators.</li>
       </ul>
       <div class="ex-grid">
         <div class="ex-box">
-          <b>مثال لوبيتال مرتين (p. 16):</b> <span class="m"><span class="lim"><span class="lim-w">lim</span><span class="lim-s">x→0</span></span> <span class="frac"><span>1 − cos x</span><span>x + x<sup>2</sup></span></span></span>
-          <br>تعويض ➔ <span class="m">0/0</span>. اشتق فوق وتحت: <span class="m"><span class="frac"><span>sin x</span><span>1 + 2x</span></span></span> ➔ عوض 0 ➔ <b>0/1 = 0</b>.
+          <b>مثال لوبيتال (p. 17):</b> <span class="m"><span class="lim"><span class="lim-w">lim</span><span class="lim-s">x→0</span></span> <span class="frac"><span>x<sup>2</sup> − 2x</span><span>x<sup>2</sup> − sin x</span></span></span> (<span class="m">0/0</span>)
+          <br>اشتق فوق وتحت: <span class="m"><span class="frac"><span>2x − 2</span><span>2x − cos x</span></span></span> ➔ عوض 0 ➔ <span class="m"><span class="frac"><span>−2</span><span>0 − 1</span></span> = <b>2</b></span>.
         </div>
         <div class="ex-box">
-          <b>مثال <span class="m">∞ − ∞</span> (p. 19):</b> <span class="m"><span class="lim"><span class="lim-w">lim</span><span class="lim-s">x→π/2<sup>−</sup></span></span> (sec x − tan x)</span>
-          <br>وحد المقام: <span class="m"><span class="frac"><span>1 − sin x</span><span>cos x</span></span></span> (<span class="m">0/0</span>). اشتق: <span class="m"><span class="frac"><span>−cos x</span><span>−sin x</span></span></span> عند <span class="m">π/2</span> ➔ <b>0/1 = 0</b>.
+          <b>مثال <span class="m">0 × ∞</span> (p. 19):</b> <span class="m"><span class="lim"><span class="lim-w">lim</span><span class="lim-s">x→π/2<sup>−</sup></span></span> (x − <span class="frac"><span>π</span><span>2</span></span>) sec x</span>
+          <br>اقلب <span class="m">sec x = 1/cos x</span>: <span class="m"><span class="frac"><span>x − π/2</span><span>cos x</span></span></span> ➔ اشتق: <span class="m"><span class="frac"><span>1</span><span>−sin x</span></span></span> عند <span class="m">π/2</span> ➔ <b>−1</b>.
         </div>
       </div>
     </div>
@@ -647,12 +587,12 @@
   <!-- ==================== TAB 4: BANK ==================== -->
   <section id="tab-exams" class="panel">
     <div class="card">
-      <h2>📝 بنك الأسئلة الكامل (40 سؤال بتصميم الامتحان الحقيقي)</h2>
+      <h2>📝 بنك الأسئلة الكامل (50 سؤال بتصميم الامتحان الحقيقي)</h2>
       <div class="filter-bar">
-        <button class="btn active-opt" onclick="filterBank('all', this)">الكل (40)</button>
+        <button class="btn active-opt" onclick="filterBank('all', this)">الكل (50)</button>
         <button class="btn" onclick="filterBank('m1', this)">Model CRN 3012 (15)</button>
         <button class="btn" onclick="filterBank('m2', this)">Model CRN 3010 (15)</button>
-        <button class="btn" onclick="filterBank('pred', this)">🔥 توقعات لبكرة (10)</button>
+        <button class="btn" onclick="filterBank('pred', this)">🔥 توقعات لبكرة (20)</button>
       </div>
       <div id="bankList"></div>
     </div>
@@ -662,18 +602,18 @@
   <section id="tab-quiz" class="panel">
     <div class="card" id="quizSetup">
       <h2>🎯 وضع الامتحان التجريبي</h2>
-      <p>اختار المود اللي عايز تمتحن فيه، وتحكم في المؤقت براحتك:</p>
+      <p>اختار الامتحان اللي عايز تتدرب عليه، وتقدر تشغّل أو تقفل التايمر براحتك:</p>
       <div style="margin-bottom:12px; padding:10px 12px; background:var(--soft); border:1px solid var(--border); border-radius:10px;">
         <label style="cursor:pointer; font-weight:700;">
-          <input type="checkbox" id="useTimerChk" checked /> ⏱️ تشغيل مؤقت الامتحان (25 دقيقة لـ 15 سؤال) — شيل العلامة لو عايز تحل من غير وقت!
+          <input type="checkbox" id="useTimerChk" checked /> ⏱️ تشغيل مؤقت الامتحان (25 دقيقة) — شيل العلامة لو عايز تحل من غير وقت!
         </label>
       </div>
       <div class="filter-bar">
         <button class="btn primary" onclick="startQuiz('sim15')">⏱️ محاكاة امتحان بكرة (15 سؤال كوكتيل)</button>
-        <button class="btn purple" onclick="startQuiz('m1')">📄 امتحان CRN 3012 كامل (15 سؤال)</button>
-        <button class="btn purple" onclick="startQuiz('m2')">📄 امتحان CRN 3010 كامل (15 سؤال)</button>
-        <button class="btn amber" onclick="startQuiz('pred')">🔥 امتحان التوقعات (10 أسئلة)</button>
-        <button class="btn green" onclick="startQuiz('all')">💪 كل البنك بدون وقت (40 سؤال)</button>
+        <button class="btn purple" onclick="startQuiz('m1')">📄 امتحان CRN 3012 لوحده (15 سؤال)</button>
+        <button class="btn purple" onclick="startQuiz('m2')">📄 امتحان CRN 3010 لوحده (15 سؤال)</button>
+        <button class="btn amber" onclick="startQuiz('pred')">🔥 امتحان التوقعات (20 سؤال!)</button>
+        <button class="btn green" onclick="startQuiz('all')">💪 كل البنك بدون وقت (50 سؤال)</button>
       </div>
     </div>
 
@@ -712,9 +652,9 @@ function switchTab(id, btn) {
   if (id === 'viz') { drawCurve(); drawInvSlope(); drawInv(); }
 }
 
-// ---------- QUESTION BANK (40 Questions with real textbook math) ----------
+// ---------- QUESTION BANK (50 Questions) ----------
 const BANK = [
-  // MODEL 1: CRN 3012
+  // MODEL 1: CRN 3012 (15)
   { src:'m1', lec:'Lec 7 • p. 3', calc:false,
     q:'1. [CRN 3012] The derivative is used to:',
     choices:[
@@ -733,7 +673,7 @@ const BANK = [
       `<span>(C) ${M(L('x→a', F('f(x) − f(0)', 'x − a')))}</span>`,
       `<span>(D) ${M(L('x→0', F('f(x) − f(a)', 'x − a')))}</span>`
     ],
-    ans:0, exp:'الـ Denominator هو x − a والـ limit لما x → a والبسط f(x) − f(a).' },
+    ans:0, exp:'الـ Denominator هو x − a والـ limit لما x → a والـ Numerator فيه f(x) − f(a).' },
 
   { src:'m1', lec:'Lec 7 • p. 10', calc:true,
     q:`3. [CRN 3012] When finding ${M(F('d','dx')+'sin x')} from the definition, we use the two limits:`,
@@ -753,7 +693,7 @@ const BANK = [
       `<span>(C) ${M('a = '+F('1','4')+', b = '+F('1','2'))}</span>`,
       `<span>(D) ${M('a = −'+F('1','4')+', b = 0')}</span>`
     ],
-    ans:2, exp:'عوض بـ 1: a = b − 1/4. اشتق وعوض بـ 1: −a = −1/4 ⇐ a = 1/4، ومنها b = 1/2.' },
+    ans:2, exp:'① عوض بـ 1: a = b − 1/4. ② اشتق وعوض بـ 1: مشتقة a/x هي −a/x² ← −a، وتحت −1/4. إذن −a = −1/4 ⇐ a = 1/4، ومنها b = 1/2.' },
 
   { src:'m1', lec:'Lec 7 • p. 17', calc:false,
     q:`5. [CRN 3012] The values of ${M('a')} and ${M('b')} that make ${M('f(x) = '+PW('2sin x + cos x, &nbsp; x < 0', 'ax + b, &nbsp; x ≥ 0'))} differentiable at ${M('x = 0')} are:`,
@@ -763,7 +703,7 @@ const BANK = [
       `<span>(C) ${M('a = 2, b = 1')}</span>`,
       `<span>(D) ${M('a = 2, b = 0')}</span>`
     ],
-    ans:2, exp:'عوض بـ 0: 1 = b. اشتق وعوض بـ 0: 2cos(0)−sin(0) = 2 = a.' },
+    ans:2, exp:'① عوض بـ 0: 2(0)+1 = b ⇐ b = 1. ② اشتق وعوض بـ 0: 2cos(0)−sin(0) = 2 = a.' },
 
   { src:'m1', lec:'Lec 7 • p. 13', calc:false,
     q:`6. [CRN 3012] The function ${M('f(x) = |x|')} is not differentiable at ${M('x = 0')} because it has:`,
@@ -865,7 +805,7 @@ const BANK = [
     ],
     ans:3, exp:'لوبيتال أو تعويض الآلة بـ 0.0001 (RAD) ➔ 1.' },
 
-  // MODEL 2: CRN 3010
+  // MODEL 2: CRN 3010 (15)
   { src:'m2', lec:'Lec 7 • p. 5', calc:false,
     q:`1. [CRN 3010] The derivative of ${M('f(x)')} at a point ${M('a')} is defined as:`,
     choices:[
@@ -909,7 +849,7 @@ const BANK = [
       `<span>(C) ${M('a = 12, b = 3')}</span>`,
       `<span>(D) ${M('a = 4, b = −1')}</span>`
     ],
-    ans:1, exp:'3 = a + b و 12 = a ⇐ b = 3 − 12 = −9.' },
+    ans:1, exp:'① عوض بـ 1: 3 = a+b. ② اشتق وعوض بـ 1: 12(1)³ = a ⇐ a=12. ③ b = 3−12 = −9.' },
 
   { src:'m2', lec:'Lec 8 • Cusp', calc:false,
     q:`6. [CRN 3010] At ${M('x = 0')}, the function ${M('f(x) = x<sup>4/5</sup>')} has:`,
@@ -949,7 +889,7 @@ const BANK = [
       `<span>(C) ${M(F('6x','5y<sup>4</sup>+4'))}</span>`,
       `<span>(D) ${M(F('6(x+1)','5y<sup>4</sup>+4'))}</span>`
     ],
-    ans:3, exp:'(5y⁴ + 4)y′ = 6x + 6 = 6(x+1).' },
+    ans:3, exp:'5y⁴y′ + 4y′ − 6x = 6 ⇐ (5y⁴ + 4)y′ = 6(x+1).' },
 
   { src:'m2', lec:'Lec 8 • Parametric', calc:true,
     q:`10. [CRN 3010] If ${M('x = a cos t, y = a sin t')}, then ${M(F('dy','dx'))} at ${M('t = '+F('π','4'))} is:`,
@@ -1001,9 +941,9 @@ const BANK = [
     ],
     ans:1, exp:'① f(a)=9 ⇐ a=2 لأن 8+1=9. ② f′(2)=3(4)+0.5=25/2. ③ شقلبها ➔ 2/25.' },
 
-  // PREDICTED (10)
-  { src:'pred', lec:'Lec 7 • p. 6 (توقع)', calc:false,
-    q:`P1. [Predicted] Which statement about continuity and differentiability at a point ${M('a')} is TRUE?`,
+  // PREDICTED (20 Questions covering ALL Lec 7, 8, 9!)
+  { src:'pred', lec:'Lec 7 • p. 6', calc:false,
+    q:`P1. Which statement about continuity and differentiability at a point ${M('a')} is TRUE?`,
     choices:[
       `<span>(A) Continuity at ${M('a')} guarantees differentiability at ${M('a')}</span>`,
       `<span>(B) Continuity at ${M('a')} is a necessary condition for differentiability, but not sufficient</span>`,
@@ -1012,8 +952,58 @@ const BANK = [
     ],
     ans:1, exp:'الاشتقاق يضمن الاتصال، لكن الاتصال شرط ضروري وغير كافٍ (necessary, not sufficient).' },
 
-  { src:'pred', lec:'Lec 8 • Domains (توقع)', calc:false,
-    q:`P2. [Predicted] For ${M('f(x) = '+R('9 − x<sup>2</sup>'))}, the domain of ${M("f'(x)")} is:`,
+  { src:'pred', lec:'Lec 7 • p. 7', calc:true,
+    q:`P2. If ${M('f(x) = '+F('1','x'))}, then ${M("f'(−2) =")}`,
+    choices:[`<span>(A) ${M(F('1','4'))}</span>`,`<span>(B) −${M(F('1','4'))}</span>`,`<span>(C) −${M(F('1','2'))}</span>`,'<span>(D) 2</span>'],
+    ans:1, exp:'(1/x)′ = −1/x² ⇐ عند −2 تساوي −1/(−2)² = −1/4.' },
+
+  { src:'pred', lec:'Lec 7 • p. 9', calc:true,
+    q:`P3. Using the definition, if ${M('f(x) = x<sup>3</sup>')}, then ${M(L('h→0', F('(x+h)<sup>3</sup> − x<sup>3</sup>','h'))+' =')}`,
+    choices:[`<span>(A) ${M('x<sup>2</sup>')}</span>`,`<span>(B) ${M('3x')}</span>`,`<span>(C) ${M('3x<sup>2</sup>')}</span>`,`<span>(D) ${M('x<sup>3</sup>')}</span>`],
+    ans:2, exp:'دي ببساطة مشتقة x³ اللي هي 3x²!' },
+
+  { src:'pred', lec:'Lec 7 • p. 12', calc:false,
+    q:`P4. The graph of a function ${M('f(x)')} is called "smooth" if:`,
+    choices:[
+      `<span>(A) ${M('f')} is continuous only</span>`,
+      `<span>(B) ${M('f')} is differentiable at every point in its domain</span>`,
+      `<span>(C) ${M("f'(0) = 0")}</span>`,
+      `<span>(D) ${M('f')} has a vertical tangent</span>`
+    ],
+    ans:1, exp:'نصاً من Lec 7 p. 12: الرسمة تكون smooth إذا كانت differentiable عند كل نقطة في المجال.' },
+
+  { src:'pred', lec:'Lec 7 • p. 15', calc:false,
+    q:`P5. Find ${M('a, b')} such that ${M('f(x) = '+PW('1 + sin(x−1), &nbsp; x < 1', 'ax<sup>2</sup> + b, &nbsp; x ≥ 1'))} is differentiable at ${M('x = 1')}:`,
+    choices:[
+      `<span>(A) ${M('a = 1, b = 0')}</span>`,
+      `<span>(B) ${M('a = '+F('1','2')+', b = '+F('1','2'))}</span>`,
+      `<span>(C) ${M('a = 2, b = −1')}</span>`,
+      `<span>(D) ${M('a = 0, b = 1')}</span>`
+    ],
+    ans:1, exp:'عوض بـ 1: 1+sin(0) = a+b ⇐ a+b=1. اشتق وعوض بـ 1: cos(0) = 2a ⇐ a=1/2, b=1/2.' },
+
+  { src:'pred', lec:'Lec 7 (تغيير أرقام)', calc:false,
+    q:`P6. Find ${M('a, b')} such that ${M('f(x) = '+PW('2x<sup>3</sup>, &nbsp; x ≤ 1', 'ax + b, &nbsp; x > 1'))} is differentiable at ${M('x = 1')}:`,
+    choices:[
+      `<span>(A) ${M('a = 6, b = −4')}</span>`,
+      `<span>(B) ${M('a = 6, b = 2')}</span>`,
+      `<span>(C) ${M('a = 2, b = 0')}</span>`,
+      `<span>(D) ${M('a = 3, b = −1')}</span>`
+    ],
+    ans:0, exp:'① عوض بـ 1: 2 = a+b. ② اشتق 2x³ ➔ 6x²، عوض بـ 1 ➔ a = 6. ③ إذن b = 2−6 = −4.' },
+
+  { src:'pred', lec:'Lec 8 • Domains', calc:false,
+    q:`P7. For ${M('f(x) = '+R('x')+', x ≥ 0')}, the domain of ${M("f'(x)")} is:`,
+    choices:[
+      `<span>(A) ${M('[0, ∞)')}</span>`,
+      `<span>(B) ${M('(0, ∞)')}</span>`,
+      `<span>(C) ${M('(−∞, ∞)')}</span>`,
+      `<span>(D) ${M('(1, ∞)')}</span>`
+    ],
+    ans:1, exp:'مشتقتها 1/(2√x)، وعند 0 الـ Denominator بصفر (مماس رأسي +∞)، فالمجال يتفتح عند 0: (0, ∞).' },
+
+  { src:'pred', lec:'Lec 8 • Domains', calc:false,
+    q:`P8. For ${M('f(x) = '+R('9 − x<sup>2</sup>'))}, the domain of ${M("f'(x)")} is:`,
     choices:[
       `<span>(A) ${M('[−3, 3]')}</span>`,
       `<span>(B) ${M('(−3, 3)')}</span>`,
@@ -1022,28 +1012,38 @@ const BANK = [
     ],
     ans:1, exp:'مجال f مقفول [−3, 3]، لكن المشتقة −x/√(9−x²) غير محدودة عند ±3 فمجالها مفتوح (−3, 3).' },
 
-  { src:'pred', lec:'Lec 8 • Vertical Tangent (توقع)', calc:false,
-    q:`P3. [Predicted] At ${M('x = 0')}, the function ${M('f(x) = x<sup>1/3</sup>')} has:`,
+  { src:'pred', lec:'Lec 8 • V-Tangent', calc:false,
+    q:`P9. At ${M('x = 0')}, the function ${M('f(x) = x<sup>1/3</sup>')} has:`,
     choices:[
       '<span>(A) A corner point</span>',
       '<span>(B) A vertical cusp</span>',
       '<span>(C) A vertical tangent</span>',
       '<span>(D) A jump discontinuity</span>'
     ],
-    ans:2, exp:'المشتقة 1/(3x^(2/3)) — أس الـ Denominator زوجي (2)، فالاتنين +∞ ⇐ Vertical Tangent.' },
+    ans:2, exp:'المشتقة 1/(3x^(2/3)) — الأس فوق في الـ Denominator زوجي (2)، فالاتنين +∞ ⇐ Vertical Tangent.' },
 
-  { src:'pred', lec:'Lec 8 • Red Circle (توقع)', calc:false,
-    q:`P4. [Predicted] If ${M('x = 5t + 3')} and ${M('y = 16t<sup>2</sup> + 9')}, then ${M(F('dy','dx'))} at ${M('t = 5')} is:`,
-    choices:['<span>(A) 160</span>',`<span>(B) ${M(F('32','5'))}</span>`,'<span>(C) 32</span>','<span>(D) 5</span>'],
-    ans:2, exp:'dy/dt = 32t، dx/dt = 5 ⇐ عند t=5: (32×5)/5 = 32.' },
+  { src:'pred', lec:'Lec 8 (تغيير أرقام)', calc:false,
+    q:`P10. At ${M('x = 0')}, the function ${M('f(x) = x<sup>2/5</sup>')} has:`,
+    choices:[
+      '<span>(A) A corner point</span>',
+      '<span>(B) A vertical cusp</span>',
+      '<span>(C) A vertical tangent</span>',
+      '<span>(D) A finite derivative</span>'
+    ],
+    ans:1, exp:'المشتقة 2/(5x^(3/5)) — الأس في الـ Denominator فردي (3) ⇐ +∞ و −∞ ⇐ Vertical Cusp.' },
 
-  { src:'pred', lec:'Lec 8 • Red Circle (توقع)', calc:false,
-    q:`P5. [Predicted] The slope of the tangent to ${M('x<sup>2</sup> − 3xy − y<sup>2</sup> = 3')} at ${M('(−1, 1)')} is:`,
-    choices:['<span>(A) −5</span>','<span>(B) 1</span>','<span>(C) 5</span>',`<span>(D) −${M(F('1','5'))}</span>`],
-    ans:2, exp:'2x − 3y − 3xy′ − 2yy′ = 0. عوض بـ (−1, 1): −2 − 3 + 3y′ − 2y′ = 0 ⇐ y′ = 5.' },
+  { src:'pred', lec:'Lec 8 • Higher Order', calc:false,
+    q:`P11. If ${M('y = x<sup>−1</sup>')}, then the 4th derivative ${M('y<sup>(4)</sup>')} equals:`,
+    choices:[
+      `<span>(A) ${M('−24x<sup>−5</sup>')}</span>`,
+      `<span>(B) ${M('24x<sup>−5</sup>')}</span>`,
+      `<span>(C) ${M('24x<sup>−4</sup>')}</span>`,
+      `<span>(D) ${M('6x<sup>−5</sup>')}</span>`
+    ],
+    ans:1, exp:'(−1)⁴ · 4! · x^(−4−1) = +1 · 24 · x⁻⁵ = 24x⁻⁵.' },
 
-  { src:'pred', lec:'Lec 8 • Chain Rule (توقع)', calc:true,
-    q:`P6. [Predicted] ${M(F('d','dx')+' cos(3x<sup>2</sup>) =')}`,
+  { src:'pred', lec:'Lec 8 • Chain Rule', calc:true,
+    q:`P12. ${M(F('d','dx')+' cos(3x<sup>2</sup>) =')}`,
     choices:[
       `<span>(A) ${M('−sin(3x<sup>2</sup>)')}</span>`,
       `<span>(B) ${M('6x sin(3x<sup>2</sup>)')}</span>`,
@@ -1052,23 +1052,43 @@ const BANK = [
     ],
     ans:2, exp:'−sin(3x²) × (6x) = −6x sin(3x²). بالآلة (RAD) عند x = 0.5.' },
 
-  { src:'pred', lec:'Lec 9 • p. 15 Trap (توقع)', calc:true,
-    q:`P7. [Predicted] ${M(L('x→0', F('x + 18','3x − 2'))+' =')}`,
+  { src:'pred', lec:'Lec 8 • Red Circle', calc:true,
+    q:`P13. If ${M('x = 5t + 3')} and ${M('y = 16t<sup>2</sup> + 9')}, then ${M(F('dy','dx'))} at ${M('t = 5')} is:`,
+    choices:['<span>(A) 160</span>',`<span>(B) ${M(F('32','5'))}</span>`,'<span>(C) 32</span>','<span>(D) 5</span>'],
+    ans:2, exp:'dy/dt = 32t، dx/dt = 5 ⇐ عند t=5: (32×5)/5 = 32.' },
+
+  { src:'pred', lec:'Lec 8 • Red Circle', calc:false,
+    q:`P14. The slope of the tangent to ${M('x<sup>2</sup> − 3xy − y<sup>2</sup> = 3')} at ${M('(−1, 1)')} is:`,
+    choices:['<span>(A) −5</span>','<span>(B) 1</span>','<span>(C) 5</span>',`<span>(D) −${M(F('1','5'))}</span>`],
+    ans:2, exp:'2x − 3y − 3xy′ − 2yy′ = 0. عوض بـ (−1, 1): −2 − 3 + 3y′ − 2y′ = 0 ⇐ y′ = 5.' },
+
+  { src:'pred', lec:'Lec 8 • Parametric', calc:true,
+    q:`P15. If ${M('x = a(t − sin t)')} and ${M('y = a(1 − cos t)')}, then ${M(F('dy','dx'))} at ${M('t = π')} is:`,
+    choices:['<span>(A) 1</span>','<span>(B) −1</span>','<span>(C) 0</span>','<span>(D) Undefined</span>'],
+    ans:2, exp:'(a sin t) / (a(1 − cos t)). عند t = π: sin π = 0 و 1 − cos π = 2 ⇐ 0/2 = 0.' },
+
+  { src:'pred', lec:'Lec 9 (تغيير أرقام)', calc:false,
+    q:`P16. If ${M('f(x) = x<sup>5</sup> + x + 1')}, then ${M("(f<sup>−1</sup>)'(3) =")}`,
+    choices:[`<span>(A) ${M(F('1','5'))}</span>`,`<span>(B) ${M(F('1','6'))}</span>`,'<span>(C) 6</span>',`<span>(D) ${M(F('1','3'))}</span>`],
+    ans:1, exp:'① f(a)=3 ⇐ a⁵+a+1=3 ⇐ جرب a=1: 1+1+1=3 ✅ ② f′(x)=5x⁴+1 ⇐ f′(1)=6 ③ شقلبها ➔ 1/6.' },
+
+  { src:'pred', lec:'Lec 9 • p. 15 Trap', calc:true,
+    q:`P17. ${M(L('x→0', F('x + 18','3x − 2'))+' =')}`,
     choices:[`<span>(A) ${M(F('1','3'))}</span>`,'<span>(B) −9</span>','<span>(C) 9</span>','<span>(D) 0</span>'],
     ans:1, exp:'فخ لوبيتال! التعويض المباشر 18 / (−2) = −9 من غير اشتقاق!' },
 
-  { src:'pred', lec:'Lec 9 • p. 18 (توقع)', calc:true,
-    q:`P8. [Predicted] ${M(L('x→0<sup>+</sup>', 'x cot x')+' =')}`,
+  { src:'pred', lec:'Lec 9 • p. 18', calc:true,
+    q:`P18. ${M(L('x→0<sup>+</sup>', 'x cot x')+' =')}`,
     choices:['<span>(A) 0</span>','<span>(B) ∞</span>','<span>(C) 1</span>','<span>(D) −1</span>'],
     ans:2, exp:'اقلبها x / tan x ⇐ بلوبيتال 1/sec²x = 1. بالآلة (RAD): 0.0001/tan(0.0001) = 1.' },
 
-  { src:'pred', lec:'Lec 9 • p. 18 (توقع)', calc:true,
-    q:`P9. [Predicted] ${M(L('x→0', '('+F('1','sin x')+' − '+F('1','x')+')')+' =')}`,
+  { src:'pred', lec:'Lec 9 • p. 18', calc:true,
+    q:`P19. ${M(L('x→0', '('+F('1','sin x')+' − '+F('1','x')+')')+' =')}`,
     choices:['<span>(A) 1</span>','<span>(B) −1</span>','<span>(C) ∞</span>','<span>(D) 0</span>'],
     ans:3, exp:'وحد الـ Denominator: (x − sin x)/(x sin x)، طبق لوبيتال مرتين ➔ 0/2 = 0.' },
 
-  { src:'pred', lec:'Lec 9 • p. 19 (توقع)', calc:true,
-    q:`P10. [Predicted] ${M(L('x→1', '('+F('2','x<sup>2</sup> − 1')+' − '+F('1','x − 1')+')')+' =')}`,
+  { src:'pred', lec:'Lec 9 • p. 19', calc:true,
+    q:`P20. ${M(L('x→1', '('+F('2','x<sup>2</sup> − 1')+' − '+F('1','x − 1')+')')+' =')}`,
     choices:[`<span>(A) −${M(F('1','2'))}</span>`,`<span>(B) ${M(F('1','2'))}</span>`,'<span>(C) 0</span>','<span>(D) ∞</span>'],
     ans:0, exp:'وحد الـ Denominator: (1−x)/(x²−1) ⇐ بلوبيتال −1/(2x) عند 1 يساوي −1/2.' }
 ];
@@ -1125,7 +1145,7 @@ function startQuiz(mode) {
     quizItems = [
       ...BANK.filter(x => x.src === 'm1').slice(0, 5),
       ...BANK.filter(x => x.src === 'm2').slice(5, 10),
-      ...BANK.filter(x => x.src === 'pred').slice(0, 5)
+      ...BANK.filter(x => x.src === 'pred').slice(15, 20)
     ];
     secLeft = 25 * 60;
   } else if (mode === 'm1') {
@@ -1136,7 +1156,7 @@ function startQuiz(mode) {
     secLeft = 25 * 60;
   } else if (mode === 'pred') {
     quizItems = BANK.filter(x => x.src === 'pred');
-    secLeft = 18 * 60;
+    secLeft = 25 * 60;
   } else {
     quizItems = [...BANK];
     secLeft = 0;
@@ -1208,7 +1228,7 @@ function renderQuiz() {
         <span><b>سؤال ${qi + 1}</b></span>
         <span class="pill pill-lec">${quizFinished ? item.lec : 'اختياري'}</span>
       </div>
-      <div class="q-text">${item.q.replace(/^\d+\.\s*\[[^\]]+\]\s*|P\d+\.\s*\[[^\]]+\]\s*/, '')}</div>
+      <div class="q-text">${item.q.replace(/^\d+\.\s*\[[^\]]+\]\s*|P\d+\.\s*/, '')}</div>
       <div class="choices">${choicesHtml}</div>
       ${quizFinished ? `<div class="sol-box"><b>الحل:</b> ${item.exp}</div>` : ''}
     `;
@@ -1294,7 +1314,7 @@ function drawCurve() {
   const msgs = {
     corner: '<b>Corner Point:</b> من الشمال الميل <b>−1</b> ومن اليمين <b>+1</b> (رقمين مختلفين).',
     cusp: '<b>Vertical Cusp (x<sup>2/3</sup>):</b> شمال <b>−∞</b> ويمين <b>+∞</b> (إشارات عكس بعض).',
-    cusp45: '<b>Vertical Cusp (x<sup>4/5</sup>):</b> سؤال موديل CRN 3010! شمال <b>−∞</b> ويمين <b>+∞</b>.',
+    cusp45: '<b>Vertical Cusp (x<sup>4/5</sup>):</b> نفس سؤال CRN 3010! شمال <b>−∞</b> ويمين <b>+∞</b>.',
     vtangent: '<b>Vertical Tangent (x<sup>1/3</sup>):</b> يمين وشمال الاتنين <b>+∞</b> (نفس الإشارة).',
     smooth: '<b>Smooth (0.5x²):</b> مفيش كسرة، والميل عند 0 يساوي <b>0</b>.'
   };
